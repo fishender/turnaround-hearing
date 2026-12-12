@@ -12,6 +12,23 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.1.0] - 2026-12-12
+
+### Added
+
+- **No-key static demo** at `public/demo.html`, deployable to GitHub Pages:
+  two hearing choices, 12 scenes each, bilingual, no model calls.
+- A persistent **no-key / full-version banner**, a disabled demo input, a
+  comparison table and a “what a key unlocks” modal visible throughout play.
+- GitHub Pages root index redirect and `.nojekyll`.
+- Static demo regression checks for both hearing choices and the key CTA.
+
+### Changed
+
+- The demo explicitly keeps 12/10 fixed even in the full version, because the
+  real closed session has no public transcript.
+- Test count: 46.
+
 ## [2.0.0] - 2026-12-12
 
 ### Added

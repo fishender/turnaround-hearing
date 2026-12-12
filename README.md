@@ -4,9 +4,9 @@
 > 真实世界在这一天公布的是众议院闭门记录；本作把它推演成一场**架空的参议院续会**。
 > 你坐在证人席。**这一次，决定谁在说谎的，是你。**（参议员质询模式尚未完成，入口按钮暂时隐藏。）
 
-**GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing)
+**GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.0.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.1.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -43,6 +43,19 @@ npm start
 4. 点左侧建议直接发送；或在底部输入框自由写一句话/一个动作，按 Enter。**进入听证会、每轮回答完成、从文件弹窗返回后，输入框会自动获得焦点**；不需要每次用鼠标点一下。**输入框留空直接点“发言”** 时，记录模式会自动采用“按记录”默认卡，自由模式会自动采用第一条建议。
 5. 想查背景点右侧文件；想回看全文点 **记录**；想倒查点 **日志**。
 6. 12/4 章节默认路径 12 幕（对应 6 个节拍，每个节拍 1–3 幕）；点“自动播放”可像录像一样走完。自由发挥后按 6 个节拍继续推演，最后生成报纸结局，并提供 Markdown / JSONL 日志下载。12/10 章节为 12 幕固定重构，每幕一张“按公开记录”卡。
+
+## 立即试玩（无需 Key）
+
+如果只是想先看两场听证会长什么样，不需要安装 Node、不需要 DeepSeek Key：
+
+**https://fishender.github.io/turnaround-hearing/**
+
+静态试玩会全程显示醒目的 **“无 Key 演示版”** 横幅和禁用的输入框，并明确告诉你带 Key 后能做什么：
+
+- 自由输入、DeepSeek 实时回应、5 段警告、24 轮延长听证（12/4 章节）
+- 12/10 闭门会即使带 Key 也保持固定重构，因为真实闭门会没有公开 transcript
+
+完整版仍然从 GitHub 运行，见下一节。
 
 ## 两场听证 / 两个章节
 
@@ -328,7 +341,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 44 项测试全部通过：
+当前 46 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
@@ -354,6 +367,7 @@ npm test
 - 自动播放：开局点一次，约 35 秒走完 12 幕；
 - 自由偏离：点非默认卡或输入自由文本 → HUD 变“自由发挥 · 第 N 轮”，AI 接管；
 - 出格顾问席回归：`node scripts/outburst-advice-test.mjs` → 警告出现后必须显示红色“顾问席反应”条，三张卡全部点名被冒犯者且为止损动作，不能出现“按记录”或下一议题卡；
+- 静态试玩：`node scripts/static-demo-test.mjs` / `node scripts/static-pages-test.mjs` → 两场听证可进入、无 Key 横幅常驻、输入框禁用、带 Key 说明弹窗可开、12 幕能走到结局，Pages 根路径能重定向；
 - 12 幕结局后点“继续听证” → 第 13 轮自由发挥，下一轮服务端返回 `extended`，到第 24 轮前不会生成 ending；
 - 桌面 1440×900、手机 390×844 截图；
 - 日志 JSONL/Markdown 下载，确认无 API Key 泄漏，并区分 `记录重演` / `自由发挥`。
@@ -404,6 +418,8 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/two-hearings-title.jpg`](docs/screens/two-hearings-title.jpg)：标题页选择 12/4 公开续会或 12/10 闭门听证。
   - [`docs/screens/closed-door-hearing.jpg`](docs/screens/closed-door-hearing.jpg)：SCIF 闭门会；无媒体、固定公开记录卡、输入禁用。
   - [`docs/screens/closed-door-ending.jpg`](docs/screens/closed-door-ending.jpg)：12/10 闭门重构结局，明确标注“没有公开 transcript”。
+  - [`docs/screens/static-demo-home.jpg`](docs/screens/static-demo-home.jpg)：无需 Key 的 GitHub Pages 静态试玩首页。
+  - [`docs/screens/static-demo-play.jpg`](docs/screens/static-demo-play.jpg)：试玩过程中的常驻“无 Key 演示版”横幅、禁用输入框和“带 Key 能做什么”按钮。
 
 ## License / 授权
 

@@ -663,6 +663,19 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
 .advice-card.is-historical .advice-label { color: var(--gold-hi); }
 .advice-text { margin-top: 6px; font-family: var(--font-serif); font-size: 15px; line-height: 1.65; color: #f0e8d6; }
 .advice-empty { padding: 16px 10px; border: 1px dashed var(--line-soft); font-size: 12px; line-height: 1.7; color: var(--faint); text-align: center; }
+.advice-reaction {
+  flex: 0 0 auto; display: flex; gap: 8px; padding: 9px 10px 10px;
+  border: 1px solid rgba(216,87,74,.48); border-left: 3px solid #d8574a; border-radius: 2px;
+  background: linear-gradient(135deg, rgba(94,17,13,.5), rgba(18,10,11,.82));
+  box-shadow: 0 6px 22px rgba(0,0,0,.25), 0 0 0 1px rgba(216,87,74,.06) inset;
+  animation: adviceIn .28s var(--ease) both;
+}
+.advice-reaction .justice-portrait { width: 38px; height: 48px; flex: 0 0 auto; border-color: rgba(216,87,74,.32); }
+.ar-copy { min-width: 0; flex: 1; }
+.ar-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .05em; color: #ffac9e; }
+.ar-kicker b { font-size: 10.5px; letter-spacing: .02em; color: #ffe3db; }
+.ar-kicker em { font-style: normal; color: #ff8a76; }
+.ar-copy p { margin-top: 3px; font-family: var(--font-serif); font-size: 12.5px; line-height: 1.55; color: #ffe8e0; }
 
 /* right file shelf */
 .file-shelf {

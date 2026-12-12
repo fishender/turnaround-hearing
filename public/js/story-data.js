@@ -438,6 +438,7 @@ ${lang === 'en' ? '【LANGUAGE】Write the entire JSON output in English: narrat
 - blocks 1–10 个，至少一个 narration 和至少一个 dialogue；当前提问/回应的关键句子必须放在 dialogue 里，不要只埋在 narration 中。dialogue 的 speaker 必须是：${CHARACTER_ID_LIST}、player、clerk、narrator 之一。
 - state_delta.momentum 在 -2 到 2；state_delta.fidelity 在 -8 到 8。
 - 如果有“下一节拍”，suggestions 必须恰好 3 条，对应给定的三位辩护律师，一人一条；必须有且只有一条 historical=true，且它必须对应 NEXT 的 historical 行动。每条 suggestions.text 必须是玩家可以直接说出口的完整台词（问句、要求句或陈述句），不要写“建议你/你可以/先要求书记员……”这类第三人称策略说明；1–2 句，具体、可执行，不要直接给答案。
+- **如果本轮有【出格反应指令】，suggestions 仍然必须 3 条，但三条都必须是针对刚才出格的止损动作：撤回、道歉、请主席裁定、把原话记入记录、收窄到事实问题。不得给下一议题的常规建议；不得有 historical=true；不得写成“按记录”。**
 - 如果没有“下一节拍”，suggestions 返回空数组，ending 必须是一个对象：{"headline":"报纸头条","body":"80–140 字","outcome":"结局标签"}。
 - unlocked_files 只能从 NEXT 的文件列表里选，可以为空；服务端会再补上 NEXT 的默认文件。
 - audit_note 必须诚实说明：你遵循了历史，还是因为玩家偏离而自由推演。${lang === 'en' ? ' REMINDER: The entire JSON output must be in English. The Chinese text above is context and instruction only. Do not write narration, dialogue, suggestions, endings, or audit_note in Chinese.' : ' 提醒：整个 JSON 输出必须使用简体中文。不得保留完整英文句子；所有英文引语和英文对白都必须翻译成中文，专有名词除外。'}`;
@@ -503,6 +504,7 @@ ${outburstContext.targetName} 的人设：${outburstContext.persona}
 3. 至少一位其他议员的一句话反应——震惊、冷笑、借机攻击、要求开除，最多一句。
 4. 一个具体后果——记者写稿、安保靠近、麦克风被关闭、委员会休会、传票、董事会紧急会议。
 5. 最后才回到质询；问题必须针对玩家刚才的话，不要原样重复上一轮问题。
+6. **顾问席必须对刚才的出格作出反应**：三条建议只能是止损动作，不能像什么都没发生一样直接给下一议题；不要把“按记录”卡放进这一轮。
 禁止：复述脏话；让被辱骂者说“我不计较”；让旁白替玩家道歉；把玩家写成已经道歉。
 ${outburstContext.count === 2 ? '这是第二次出格：必须记录在案、要求公开道歉或警告清场；不能重复第一次的警告。' : ''}
 ${outburstContext.count === 3 ? '这是第三次出格：可以要求安保靠近、考虑暂停作证资格，但仍保留第五次才清场的空间。' : ''}

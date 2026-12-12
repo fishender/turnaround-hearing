@@ -71,6 +71,7 @@ const S = {
   lastReaction: null,
   lastReactionName: null,
   lastOutburst: false,
+  counselReaction: null,
   witnessExpr: null,
   lastBlocks: [],
   lastDialogue: null,
@@ -379,6 +380,7 @@ function resetStory(role, playerId) {
   S.historyPinned = true;
   S.lastBreakShown = false;
   S.lastOutburst = false;
+  S.counselReaction = null;
   S.witnessExpr = null;
   S.degraded = false;
   S.lastAttempt = null;
@@ -566,6 +568,9 @@ function applyTurn(data, opts = {}) {
   S.lastReactionName = S.lastReaction ? (data.outburstTargetName || '') : '';
   const outburst = Boolean(data.outburst) || Number(S.state.outbursts || 0) > prevOutbursts;
   S.lastOutburst = Boolean(data.outburst);
+  S.counselReaction = (!opening && data.outburst)
+    ? (data.result?.counselReaction || data.counselReaction || null)
+    : null;
   if (data.outburst && data.outburstTarget) {
     const targetLines = blocks.filter((b) => b.type === 'dialogue' && b.speaker === data.outburstTarget);
     // Show the target's immediate warning/condemnation, not the calmer
@@ -1067,10 +1072,12 @@ function renderAdvice() {
   const wrap = qs('#advice-list');
   if (!wrap) return;
   const hint = qs('#advice-hint');
-  if (hint) hint.textContent = S.role !== 'jensen'
-    ? t('questioningMode')
-    : (S.diverged ? t('adviceHintFree')
-      : (S.rejoined ? t('adviceHintRejoined') : t('adviceHint')));
+  if (hint) hint.textContent = S.counselReaction
+    ? (S.lang === 'en' ? 'Damage control first · then answer' : '先处理刚才的出格 · 再回答')
+    : (S.role !== 'jensen'
+      ? t('questioningMode')
+      : (S.diverged ? t('adviceHintFree')
+        : (S.rejoined ? t('adviceHintRejoined') : t('adviceHint'))));
   const input = qs('#story-input');
   const send = qs('#story-send');
   if (input) input.disabled = S.busy || Boolean(S.ending);
@@ -1087,7 +1094,20 @@ function renderAdvice() {
     wrap.innerHTML = `<div class="advice-empty">${t('adviceEmpty')}</div>`;
     return;
   }
-  wrap.innerHTML = S.suggestions.map((x, i) => {
+  const reaction = S.counselReaction && JUSTICES[S.counselReaction.justice]
+    ? (() => {
+        const r = S.counselReaction;
+        const j = JUSTICES[r.justice];
+        return `<div class="advice-reaction" id="advice-reaction" role="status">
+          <div class="justice-portrait"><div class="portrait portrait--J">${renderPortrait(j, { expression: 'concerned' })}</div></div>
+          <div class="ar-copy">
+            <div class="ar-kicker"><span>${esc(t('counselReaction'))}</span> · <b>${esc(j.name)}</b><em>${esc(r.label || '')}</em></div>
+            <p>${esc(r.text || '')}</p>
+          </div>
+        </div>`;
+      })()
+    : '';
+  wrap.innerHTML = reaction + S.suggestions.map((x, i) => {
     const j = JUSTICES[x.justice];
     if (!j) return '';
     const hist = x.historical ? ' is-historical' : '';

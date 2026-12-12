@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { CHARACTERS } from './public/js/data.js';
 import { buildJudgeMessages, normalizeJudgeResult, judgeMeta } from './lib/semantic-judge.mjs';
+import { buildOutburstCounsel } from './lib/counsel-response.mjs';
 import {
   BEATS, STORY_FILES, JUSTICES,
   buildStoryMessages, normalizeStoryResult, fallbackStoryResult,
@@ -596,9 +597,23 @@ async function handleStory(req, res) {
   if (extended && result) {
     result.unlocked_files = [...new Set([...(result.unlocked_files || []), ...Object.keys(STORY_FILES)])];
   }
+  // The room reaction and the counsel reaction are two different things. The
+  // model may write a great scene and still hand the player next-beat advice;
+  // after an outburst, the bench must first help contain the damage.
+  const counsel = outburst ? buildOutburstCounsel({
+    advisors: (nextBeat?.advisors?.length ? nextBeat.advisors : beat.advisors) || [],
+    justices: JUSTICES,
+    targetName: outburstTarget?.name || (lang === 'en' ? 'the senator' : '议员'),
+    topic: lang === 'en' ? beat.en : beat.title,
+    type: outburstInfo?.type || 'hostility',
+    count: outburstCount,
+    lang
+  }) : null;
   if (outburst) {
     const base = result.state_delta || {};
     result.outburst = true;
+    result.counselReaction = counsel?.reaction || null;
+    result.suggestions = counsel?.suggestions || [];
     result.state_delta = {
       ...base,
       fidelity: (Number(base.fidelity) || 0) - 4
@@ -659,6 +674,7 @@ async function handleStory(req, res) {
     outburstTargetName: outburstTarget?.name || null,
     outburstSeverity,
     outbursts: stateAfter.outbursts || 0,
+    counselReaction: result.counselReaction || null,
     semantic: judgeMeta(semantic),
     judgeSkipped: fromAdvice,
     judgeError,
@@ -696,6 +712,7 @@ async function handleStory(req, res) {
     outburstTarget: outburstInfo?.target || null,
     outburstTargetName: outburstTarget?.name || null,
     outburstSeverity,
+    counselReaction: result.counselReaction || null,
     semantic: judgeMeta(semantic),
     judge: { skipped: fromAdvice, latency_ms: judgeMs, error: judgeError, usage: judgeUsage },
     result,

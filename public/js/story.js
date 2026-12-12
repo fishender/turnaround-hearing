@@ -324,7 +324,13 @@ async function refreshHealth(force = false) {
   return S.health;
 }
 
+function paintVersion() {
+  const v = S.health?.version ? `v${S.health.version}` : 'v—';
+  for (const el of qsa('[data-app-version]')) el.textContent = v;
+}
+
 function paintHealth() {
+  paintVersion();
   const configured = aiConfigured();
   const label = aiLabel();
   const badge = qs('#ai-badge');
@@ -1366,6 +1372,7 @@ async function openSettings(forceKey = false) {
           <b>${en ? 'Free play uses DeepSeek; the record replay does not call the model.' : '自由发挥需要 DeepSeek；记录重演默认路径不调用模型。'}</b><br />
           ${en ? 'Status' : '当前状态'}：<b>${configured ? (en ? 'Connected' : '已连接') : (en ? 'Not connected' : '未连接')}</b><br />
           ${en ? 'Key source' : 'Key 来源'}：<b>${esc(S.health?.key_source === 'dsh-credentials' ? (en ? 'Local DSH credential' : 'DSH 本地凭据') : S.health?.key_source === 'env' ? (en ? 'Server environment' : '服务端环境变量') : s.apiKey ? (en ? 'Browser local' : '浏览器本地') : (en ? 'Not configured' : '未配置'))}</b><br />
+          ${en ? 'Version' : '版本'}：<b>v${esc(S.health?.version || '—')}</b><br />
           ${en ? 'The server key never reaches the browser; a local key is used only for this browser’s proxy requests.' : '服务端 Key 不会发送到浏览器；本地 Key 只用于本机代理请求。'}
         </div>
         <div class="field">

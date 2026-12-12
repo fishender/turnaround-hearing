@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PORT = 4181;
+const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 async function waitHealth() {
@@ -30,6 +32,7 @@ test('server serves static files, health and refuses LLM without a key', async (
     const h = await health.json();
     assert.equal(h.ok, true);
     assert.equal(h.server_key, false);
+    assert.equal(h.version, pkg.version);
     const index = await fetch(`http://127.0.0.1:${PORT}/`);
     assert.equal(index.status, 200);
     assert.match(index.headers.get('content-type'), /text\/html/);

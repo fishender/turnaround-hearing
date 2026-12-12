@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to Turnaround Hearing are recorded here.
+
+The project follows [Semantic Versioning](https://semver.org/):
+`MAJOR.MINOR.PATCH`.
+
+- **MAJOR** — incompatible gameplay/API or a full rewrite.
+- **MINOR** — new gameplay, UI, narrative or bilingual features.
+- **PATCH** — bug fixes, copy fixes, documentation and build changes.
+
+Every push to `main` must bump the version and add an entry below. See
+[`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
+
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- Unified application version metadata. `package.json` is the source of truth;
+  `/api/health`, the story API metadata, the title footer and Settings now show
+  the same version.
+- `CHANGELOG.md` and `docs/RELEASING.md`, with a release checklist and SemVer
+  policy.
+- Deterministic counsel damage-control after an outburst: a visible
+  “顾问席反应 / COUNSEL REACTS” strip, plus three mandatory withdrawal,
+  apology, record or chair-ruling cards.
+- Browser regressions for Chinese and English outburst counsel.
+
+### Fixed
+
+- Counsel suggestions no longer jump back to the next substantive question
+  after the player insults or threatens a senator. The server now overrides
+  model suggestions with damage-control cards and never marks them as
+  historical or “on the record”.
+- The counsel panel now explains that the player must deal with the outburst
+  first before answering again.
+
+### Changed
+
+- Public repository licensing is split: MIT for code, CC BY-NC-SA 4.0 for
+  original narrative/prompts/docs, third-party photos and quotes excluded.
+- Screenshots used by the README moved into `docs/screens/`.
+
+## [1.0.0] - 2026-12-11
+
+### Added
+
+- Initial public release: 12-scene record replay, free narrative branch,
+  five-warning escalation, 24-round extended hearing, bilingual Chinese/English
+  UI, DeepSeek semantic judge, counsel bench, file props, audit logs, portrait
+  credits and 36 node:test checks.

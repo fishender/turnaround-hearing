@@ -29,6 +29,8 @@ import {
 } from './public/js/canonical.en.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PACKAGE = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
+const APP_VERSION = String(PACKAGE.version || '0.0.0');
 const PUBLIC = path.join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -721,7 +723,7 @@ async function handleStory(req, res) {
     nextBeat: nextBeat ? { n: nextBeat.n, id: nextBeat.id, title: nextBeat.title, en: nextBeat.en, dateLabel: nextBeat.dateLabel } : null,
     beat: { n: beat.n, id: beat.id, title: beat.title, en: beat.en, dateLabel: beat.dateLabel },
     log: { jsonl: `/api/log/${sessionId}.jsonl`, md: `/api/log/${sessionId}.md`, file: `logs/sessions/${sessionId}.jsonl`, written: logged },
-    meta: { model: upstream?.model || null, usage: upstream?.usage || null, latency_ms: upstream ? (upstream.latency + translationMs) : (Date.now() - started), judge_latency_ms: judgeMs, judge_error: judgeError, translated: Boolean(translationRaw), translation_ms: translationMs, key_source: KEY_SOURCE }
+    meta: { version: APP_VERSION, model: upstream?.model || null, usage: upstream?.usage || null, latency_ms: upstream ? (upstream.latency + translationMs) : (Date.now() - started), judge_latency_ms: judgeMs, judge_error: judgeError, translated: Boolean(translationRaw), translation_ms: translationMs, key_source: KEY_SOURCE }
   });
 }
 
@@ -886,7 +888,7 @@ const server = http.createServer(async (req, res) => {
         host: HOST,
         upstream: UPSTREAM.replace(/\/\/[^/]+/, '//***'),
         models: [...ALLOWED_MODELS],
-        version: '2.0.0'
+        version: APP_VERSION
       });
     }
     if (url.pathname === '/api/llm' || url.pathname === '/api/story/turn' || url.pathname === '/api/log' || url.pathname.startsWith('/api/log/')) {

@@ -6,6 +6,8 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing)
 
+**Version:** v1.1.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md)
+
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
 一个 **叙事优先**、由 DeepSeek 实时驱动的《逆转裁判》式美国参议院听证会游戏。
@@ -313,7 +315,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 40 项测试全部通过：
+当前 41 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
@@ -323,6 +325,7 @@ npm test
 - **强情绪表情变体：15 位议员 + Jensen 的 shocked/angry 速写不会共用同一张脸**（真实照片表情需要图像模型或授权表情照；当前强情绪仍用 SVG 速写，原因见「已知限制」）；
 - **语义裁判：程序性/实质/矛盾/出格四类判断、性羞辱与威胁、跨轮矛盾、目标议员识别**；
 - **出格顾问席回归：三张卡必须点名被冒犯者、全部为止损动作、不得标记按记录/历史；中英文模板均有测试**；
+- **版本号一致性：package.json、README 版本行、CHANGELOG 最新条目三者必须一致**；
 - **事实边界：138/122 次数、近 12 小时闭门访谈、上海设备证词、架空 12/4 续会、真实律师姓名**；
 - **严肃/搞怪双路径：程序性建议不误报；非辱骂玩笑会被现场接住并显示在主讲字幕**；
 - **中英双语 canonical 12 幕结构、英文服务端回放**；

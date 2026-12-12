@@ -1,0 +1,77 @@
+Turnaround Hearing / 逆转听证会
+Copyright (c) 2026 fishender
+https://github.com/fishender/turnaround-hearing
+
+This is a mixed-rights repository. The licenses below apply only to the
+extent that the contributor owns the rights in the relevant material.
+
+1. SOFTWARE — MIT License (see LICENSE)
+
+   The original software, including server.mjs, lib/**, public/js/**,
+   public/css/**, public/*.html, public/assets/hearing-room.svg,
+   public/favicon.svg, scripts/**, tests/**, package.json, .env.example,
+   and configuration files, is licensed under the MIT License.
+
+   For mixed files such as public/js/story-data.js, the software logic,
+   data structures, and code are MIT; the original human-authored
+   narrative, dialogue, character analyses, and prompts are licensed under
+   CC BY-NC-SA 4.0 as described below.
+
+2. ORIGINAL NARRATIVE, PROMPTS AND DOCUMENTATION — CC BY-NC-SA 4.0
+   (see LICENSE-CONTENT)
+
+   Original human-authored narrative, dialogue, scene text, character
+   analyses, prompts, bilingual copy, and documentation are licensed under
+   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+
+   This includes, without limitation, original text in:
+   - public/js/canonical.js and public/js/canonical.en.js
+   - public/js/story-data.js and public/js/data.js
+   - public/js/cast-en.js and public/js/evidence-en.js
+   - public/js/i18n.js
+   - PERSONAS.md, FACT_AUDIT.md, README.md, AUDIO_CREDITS.md, docs/**
+
+   Attribution: “Turnaround Hearing / 逆转听证会, by fishender,
+   https://github.com/fishender/turnaround-hearing”.
+   ShareAlike: adaptations of this licensed material must use the same
+   license. NonCommercial: you may not use this licensed material for
+   commercial purposes.
+
+3. THIRD-PARTY MATERIAL — NOT LICENSED BY THIS PROJECT
+
+   The following are excluded from both the MIT and CC BY-NC-SA grants:
+
+   - public/assets/portraits/** — real-person photographs and portraits.
+     Rights remain with the photographers, publishers, public bodies,
+     companies, or individuals identified in PHOTO_CREDITS.md. Some
+     congressional portraits are public domain; the lawyer and NVIDIA
+     photographs are not.
+   - docs/screens/** — screenshots containing those portraits and real
+     persons. They are provided for documentation only.
+   - Quoted passages, interview transcripts, public statements, news
+     excerpts, and other third-party text reproduced for commentary,
+     criticism, or satire.
+   - Real names, likenesses, voices, and publicity rights of any person.
+
+   No trademark, publicity, or portrait right is granted. If you want to
+   reuse a photograph or a quoted passage, clear the rights with the
+   relevant rightsholder.
+
+4. TRADEMARKS
+
+   “Ace Attorney” and “逆转裁判” are trademarks of Capcom. This project is
+   an unaffiliated fan homage and is not endorsed by Capcom. NVIDIA,
+   DeepSeek, and other names and marks are the property of their owners.
+
+5. AI-GENERATED TEXT
+
+   Text generated at runtime by DeepSeek may not be copyrightable and is
+   subject to DeepSeek’s terms and applicable law. The licenses above cover
+   only original human-authored contributions.
+
+6. NO LEGAL ADVICE
+
+   This NOTICE is a scope statement, not legal advice. If you intend to
+   redistribute this repository commercially or use the portraits, quoted
+   material, or real-person likenesses, obtain your own legal advice and
+   the necessary permissions.

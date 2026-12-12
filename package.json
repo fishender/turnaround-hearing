@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "description": "逆转听证会 / TURNAROUND HEARING — an Ace Attorney-style satirical congressional hearing game powered by DeepSeek.",
+  "license": "MIT",
+  "author": "fishender",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fishender/turnaround-hearing.git"

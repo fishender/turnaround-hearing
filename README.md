@@ -378,6 +378,29 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/canonical-ending-continue.jpg`](docs/screens/canonical-ending-continue.jpg)：12 幕结局页的“继续听证 · 自由发挥”入口。
   - [`docs/screens/continued-hearing.jpg`](docs/screens/continued-hearing.jpg)：继续后主席追问“你还有话要说吗”，听证进入延长阶段。
 
+## License / 授权
+
+这是一个**混合权利**仓库，代码、原创内容和第三方素材分开授权：
+
+| 范围 | 协议 | 文件 |
+|---|---|---|
+| 原创代码：服务器、前端逻辑、CSS、脚本、测试 | **MIT**（允许商用、修改、分发，保留版权声明） | [`LICENSE`](LICENSE) |
+| 原创剧情、对白、人物分析、提示词、双语文本、文档 | **CC BY-NC-SA 4.0**（署名 · 非商业 · 相同方式共享） | [`LICENSE-CONTENT`](LICENSE-CONTENT) |
+| 第三方照片、引文、真实人物姓名/肖像/公开权 | **不纳入本仓库授权** | [`NOTICE`](NOTICE) · [`PHOTO_CREDITS.md`](PHOTO_CREDITS.md) |
+
+要点：
+
+- **MIT 只覆盖代码**；代码可以商用、可以闭源分发，但必须保留 MIT 版权声明。
+- **原创剧情/提示词/文档是非商业授权**：可以分享、改编、署名，但不能直接拿来做商业产品；改编必须继续使用 CC BY-NC-SA 4.0。
+- **照片和引文不在授权范围内**。参议员官方肖像多数是公有领域；律师照片、NVIDIA 头像、新闻引文有各自权利人。公开仓库里保留它们是为了评论/讽刺性展示，不代表授权你可以再次使用。
+- **“Ace Attorney”/“逆转裁判”是 Capcom 商标**；本作是同人致敬，与 Capcom 无关联、未获背书。
+- 真实人物的姓名、肖像、公开权不因本许可证而被授权；商业使用前请自行取得许可。
+- 运行时 AI 生成的对白可能不受版权保护，且受 DeepSeek 条款约束；上述授权只覆盖人类原创部分。
+
+完整边界见 [`NOTICE`](NOTICE)。如果你只想遵守一个协议，**不要把整个仓库当成 MIT**；MIT 只适用于代码部分。
+
+---
+
 ## 已知限制
 
 - **记录重演**的默认路径不调用 DeepSeek；一旦你点击非默认建议或自由输入，后续每轮先调用语义裁判，再调用叙事模型。网络/额度/限流只会影响自由分支，失败会显示“叙事暂停”，可重试。

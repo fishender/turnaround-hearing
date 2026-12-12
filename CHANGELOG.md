@@ -12,6 +12,18 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.1.1] - 2026-12-12
+
+### Fixed
+
+- Static demo portraits now load eagerly instead of starting as SVG
+  placeholders on slower GitHub Pages connections.
+
+### Changed
+
+- The persistent demo banner now says “带 Key 更好玩” explicitly, with the
+  free-input, insult, warning and 24-round benefits next to it.
+
 ## [2.1.0] - 2026-12-12
 
 ### Added

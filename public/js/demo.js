@@ -37,7 +37,7 @@ const TEXT = {
     closedDesc: 'HPSCI 闭门会，没有公开 transcript。12 幕按公开声明与会后发言重构；不开放即兴。',
     open: '进入试玩',
     keyBannerTitle: '你正在玩无 Key 演示版',
-    keyBannerText: '固定 12 幕，不能自由发言。带 Key 的完整版可以自由输入、与议员对骂、累计 5 段警告，并在 12/4 拖到第 24 轮。',
+    keyBannerText: '固定 12 幕，不能自由发言。带 Key 更好玩：自由输入、与议员对骂、累计 5 段警告，并在 12/4 拖到第 24 轮。',
     keyCta: '看看带 Key 能做什么',
     keyShort: 'KEY',
     fullVersion: '完整版',
@@ -96,7 +96,7 @@ const TEXT = {
     closedDesc: 'The HPSCI closed session had no public transcript. 12 scenes reconstructed from public statements and post-hearing remarks. No free play.',
     open: 'ENTER DEMO',
     keyBannerTitle: 'You are playing the no-key demo',
-    keyBannerText: '12 fixed scenes, no free input. The full version lets you type freely, trade insults, collect five warnings, and push December 4 to round 24.',
+    keyBannerText: '12 fixed scenes, no free input. With a key it gets better: type freely, trade insults, collect five warnings, and push December 4 to round 24.',
     keyCta: 'See what a key unlocks',
     keyShort: 'KEY',
     fullVersion: 'FULL VERSION',
@@ -226,7 +226,7 @@ function player() {
   return `${header()}${keyBanner()}<main class="play">
     <div class="play-top">
       <button class="back" data-home>← ${t('back')}</button>
-      <div class="play-meta"><span class="demo-dot">● ${t('demo')}</span><span>${esc(state.lang === 'en' ? h.meta.title : h.meta.title)}</span><span>${t('scene', { n: state.scene + 1, total: h.scenes.length })}</span></div>
+      <div class="play-meta"><span class="demo-dot">● ${t('demo')}</span><span>${esc(h.meta.title)}</span><span>${t('scene', { n: state.scene + 1, total: h.scenes.length })}</span></div>
       <div class="play-act">${t('act', { n: beat.n })} · ${esc(state.lang === 'en' ? beat.en : beat.title)}</div>
     </div>
     <section class="stage">
@@ -313,6 +313,9 @@ function render() {
   document.title = state.lang === 'en' ? 'Turnaround Hearing · Static Demo' : '逆转听证会 · 静态试玩';
   const body = state.view === 'home' ? home() : state.view === 'ending' ? ending() : player();
   document.getElementById('app').innerHTML = body + keyModal();
+  // GitHub Pages can be slow on the first paint; the portraits are the
+  // identity of the demo, so do not leave them as lazy SVGs.
+  document.querySelectorAll('.portrait-photo').forEach((img) => { img.loading = 'eager'; });
   const modal = document.getElementById('key-modal');
   modal?.addEventListener('click', (e) => { if (e.target === modal) closeKey(); });
 }

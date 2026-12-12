@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.1.3 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.2.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -50,7 +50,14 @@ npm start
 
 **https://fishender.github.io/turnaround-hearing/**
 
-静态试玩会全程显示醒目的 **“无 Key 演示版”** 横幅和禁用的输入框，并明确告诉你带 Key 后能做什么：
+静态试玩会全程显示醒目的 **“无 Key 演示版”** 横幅和**灰色输入框**。每幕提供 **3 张律师建议 + 3 句预写“心里话”**（粗口 / 嘲弄 / 挑衅）：
+
+- 选律师建议：按程序推进；
+- 选心里话：议员会按人设反应，累计现场警告；
+- 所有内容都是固定分支，不能自己写；
+- 顶部/底部/结局都会明确提示：**带 Key 才能输入自己的下一句，让 AI 现场回应**。
+
+带 Key 后能做什么：
 
 - 自由输入、DeepSeek 实时回应、5 段警告、24 轮延长听证（12/4 章节）
 - 12/10 闭门会即使带 Key 也保持固定重构，因为真实闭门会没有公开 transcript
@@ -421,6 +428,7 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/closed-door-ending.jpg`](docs/screens/closed-door-ending.jpg)：12/10 闭门重构结局，明确标注“没有公开 transcript”。
   - [`docs/screens/static-demo-home.jpg`](docs/screens/static-demo-home.jpg)：无需 Key 的 GitHub Pages 静态试玩首页。
   - [`docs/screens/static-demo-play.jpg`](docs/screens/static-demo-play.jpg)：试玩过程中的常驻“无 Key 演示版”横幅、禁用输入框和“带 Key 能做什么”按钮。
+  - [`docs/screens/static-demo-branch.jpg`](docs/screens/static-demo-branch.jpg)：选择“心里话”后的预写分支、议员反应、现场警告和“带 Key 才可自己写”提示。
 
 ## License / 授权
 

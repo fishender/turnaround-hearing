@@ -12,6 +12,24 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.2.0] - 2026-12-12
+
+### Added
+
+- Static demo branches: every scene now offers **3 lawyer suggestions and 3
+  pre-written inner-voice lines** (profanity / mockery / contempt).
+- Inner-voice choices trigger senator reactions, accumulate demo warnings, and
+  show a “with a key you could write the next line yourself” teaser.
+- The demo input is a grey, disabled box; the top banner explicitly says
+  “带 Key 更好玩” and explains the free-input / AI / 24-round difference.
+- Regression coverage for the six-choice layout and the inner-voice branch.
+
+### Changed
+
+- The static demo now fits both lawyer and inner-voice rows in the first
+  viewport; the branch view is compact enough to keep the key teaser visible.
+- Test count remains 46.
+
 ## [2.1.3] - 2026-12-12
 
 ### Changed

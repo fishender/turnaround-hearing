@@ -15,6 +15,9 @@ test('static demo is present and has a visible no-key / full-version affordance'
   assert.match(js, /data-key/);
   assert.match(js, /locked-input/);
   assert.match(js, /12\/10 即使有 Key 也保持固定重构/);
+  assert.match(js, /innerOptions/);
+  assert.match(js, /choice-card inner/);
+  assert.match(js, /预写分支/);
   assert.match(css, /key-banner/);
   assert.match(css, /locked-input/);
 });

@@ -32,6 +32,10 @@ export const CHARACTER_ANALYSIS_EN = {
     'Blunt Rochester pulls the room back to physical evidence: where is the phone, where is the laptop, who touched it, who received the record? She does not care about grand narrative, only verifiable facts. She is the character who makes the devices evidence line land.',
   alsobrooks:
     'Alsobrooks is the new-generation prosecutor: no camera-chasing, only provable facts. She turns every “I don’t know” from Huang into “you could have known.” She is built for the final cut.',
+  crawford:
+    'Crawford is the closed-session chair: no cameras, no theatrics, just time, procedure, and the record. He forces Huang to turn “I will cooperate” into dates and actions, then hands the room to Himes or to the post-hearing statements. His authority comes from the calendar and the transcript, not from volume.',
+  himes:
+    'Himes is the structural questioner. He separates Huang’s personal error, NVIDIA’s procedural gap, and the government’s counterintelligence failure into three lines, then checks each one. His force is not volume; it is the steady implication that no one was responsible. “Counterintelligence catastrophe” is his verdict, not his opening.',
   cramer:
     'Cramer disarms with a joke. He asks something apparently light, lets the witness relax, then pivots to the security clearance or China business. His unpredictability makes him hard to prepare for. He is built for the moment when a lethal question arrives with a smile.'
 };

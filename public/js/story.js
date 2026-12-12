@@ -1,9 +1,9 @@
 import {
-  STORY, BEATS, JUSTICES, STORY_FILES, FILE_FOLDERS,
+  STORY, JUSTICES, STORY_FILES, FILE_FOLDERS,
   ROLE_OPTIONS, fileEvidence, pickEndingKey, OPENING_QUESTION
 } from './story-data.js';
 import { CHARACTERS, PLAYABLE_SENATORS, SOURCES } from './data.js';
-import { CANONICAL_SCENES, CANONICAL_META } from './canonical.js';
+import { HEARINGS, DEFAULT_HEARING, getHearing } from './hearings.js';
 import { EVIDENCE_DETAIL_EN, EVIDENCE_SUMMARY_EN } from './evidence-en.js';
 import { CHARACTER_ANALYSIS_EN } from './cast-en.js';
 import { renderPortrait } from './portraits.js';
@@ -41,7 +41,14 @@ function hearingSlot(turn) {
   return slot;
 }
 
+const INITIAL_HEARING = getHearing(DEFAULT_HEARING, 'zh');
 const S = {
+  hearingId: DEFAULT_HEARING,
+  pack: INITIAL_HEARING,
+  beats: INITIAL_HEARING.beats,
+  scenes: INITIAL_HEARING.scenes,
+  senatorRow: INITIAL_HEARING.senatorRow,
+  locked: false,
   runId: 0,
   sessionId: null,
   role: 'jensen',
@@ -238,7 +245,7 @@ function makeSessionId() {
 }
 
 function currentBeat() {
-  return BEATS[Math.min(S.beatIndex, BEATS.length - 1)] || BEATS[0];
+  return S.beats[Math.min(S.beatIndex, S.beats.length - 1)] || S.beats[0];
 }
 
 function momentumLabel(m) {
@@ -355,9 +362,15 @@ async function requireAI() {
   return false;
 }
 
-function resetStory(role, playerId) {
+function resetStory(role, playerId, hearingId = DEFAULT_HEARING) {
   S.role = role === 'senator' ? 'senator' : 'jensen';
   S.lang = getLang();
+  S.hearingId = HEARINGS[hearingId] ? hearingId : DEFAULT_HEARING;
+  S.pack = getHearing(S.hearingId, S.lang);
+  S.beats = S.pack.beats;
+  S.scenes = S.pack.scenes;
+  S.senatorRow = S.pack.senatorRow;
+  S.locked = Boolean(S.pack.locked);
   S.playerId = S.role === 'senator' ? (CHARACTERS[playerId] ? playerId : 'warren') : 'jensen';
   S.sessionId = makeSessionId();
   S.beatIndex = 0;
@@ -392,13 +405,13 @@ function resetStory(role, playerId) {
   S.lastAttempt = null;
 }
 
-async function startStory(role, playerId) {
+async function startStory(role, playerId, hearingId = DEFAULT_HEARING) {
   if (S.busy) return;
   if (!S.keyGateDone) { showKeyGate(); return; }
   if (!(await requireAI())) return;
   S.runId += 1;
   const runId = S.runId;
-  resetStory(role, playerId);
+  resetStory(role, playerId, hearingId);
   ui.closeModal();
   audio.init();
   audio.setScene('hearing');
@@ -410,6 +423,7 @@ async function startStory(role, playerId) {
   try {
     const payload = {
       sessionId: S.sessionId,
+      hearingId: S.hearingId,
       role: S.role,
       playerId: S.playerId,
       beatIndex: 0,
@@ -439,7 +453,7 @@ async function startStory(role, playerId) {
     hideLoading();
     S.busy = false;
     renderAll();
-    showError(err, () => startStory(role, playerId));
+    showError(err, () => startStory(role, playerId, S.hearingId));
   }
 }
 
@@ -475,10 +489,18 @@ function hideLoading() {
 function applyTurn(data, opts = {}) {
   const { opening = false, oldBeatIndex = 0, action = '', justice = null, historical = false, prop = null } = opts;
   if (!data?.result) {
-    showError(new Error('AI 没有返回可用内容'), () => startStory(S.role, S.playerId));
+    showError(new Error('AI 没有返回可用内容'), () => startStory(S.role, S.playerId, S.hearingId));
     return;
   }
   S.sessionId = data.sessionId || S.sessionId;
+  if (data.hearingId) {
+    S.hearingId = HEARINGS[data.hearingId] ? data.hearingId : S.hearingId;
+    S.pack = getHearing(S.hearingId, S.lang);
+    S.beats = S.pack.beats;
+    S.scenes = S.pack.scenes;
+    S.senatorRow = S.pack.senatorRow;
+    S.locked = Boolean(S.pack.locked);
+  }
   S.lastLog = data.log || S.lastLog;
   S.lastMeta = data.meta || null;
   S.degraded = Boolean(data.degraded);
@@ -498,7 +520,7 @@ function applyTurn(data, opts = {}) {
     clearAutoTimer();
   }
 
-  const beat = BEATS[oldBeatIndex] || BEATS[0];
+  const beat = S.beats[oldBeatIndex] || S.beats[0];
   const blocks = data.result.blocks || [];
   S.lastBlocks = blocks;
   S.narration = blocks.filter((b) => b.type === 'narration').map((b) => b.text);
@@ -597,8 +619,9 @@ function applyTurn(data, opts = {}) {
       S.lastSpeaker = firstReply.speaker;
     }
   }
-  S.beatIndex = Number.isFinite(data.nextBeatIndex) ? data.nextBeatIndex : Math.min(BEATS.length, oldBeatIndex + 1);
+  S.beatIndex = Number.isFinite(data.nextBeatIndex) ? data.nextBeatIndex : Math.min(S.beats.length, oldBeatIndex + 1);
   S.suggestions = Array.isArray(data.result.suggestions) ? data.result.suggestions : [];
+  if (S.pack.locked) S.suggestions = S.suggestions.filter((x) => x && x.canonical).slice(0, 1);
   for (const id of (data.result.unlocked_files || [])) {
     if (STORY_FILES[id]) S.unlocked.add(id);
   }
@@ -633,7 +656,7 @@ function applyTurn(data, opts = {}) {
   } else {
     try { audio.sfx('ding'); } catch {}
   }
-  if (data.result.ending || S.beatIndex >= BEATS.length) {
+  if (data.result.ending || S.beatIndex >= S.beats.length) {
     S.ending = data.result.ending;
     setTimeout(() => showEnding(S.ending), 900);
   }
@@ -656,6 +679,12 @@ function judgeContextForTurn() {
 
 async function sendTurn({ text, justice = null, historical = false, prop = null, oldBeat = S.beatIndex, appendPlayer = true, canonical = false }) {
   if (S.busy) return;
+  if (S.pack.locked && !canonical) {
+    ui.toast(S.lang === 'en'
+      ? 'This closed-door episode is a fixed public-record reconstruction. Use the record card.'
+      : '闭门会为固定公开记录重构，请使用“按公开记录”卡继续。', 'info', 4000);
+    return;
+  }
   const useCanonical = Boolean(canonical) && S.canonicalMode && !S.diverged;
   const firstDeviation = !useCanonical && S.canonicalMode && !S.diverged;
   if (!useCanonical && S.canonicalMode) {
@@ -670,7 +699,7 @@ async function sendTurn({ text, justice = null, historical = false, prop = null,
   if (appendPlayer) {
     S.transcript.push({
       kind: 'player', text, justice, historical: useCanonical || historical, prop,
-      beat: BEATS[oldBeat] || BEATS[0]
+      beat: S.beats[oldBeat] || S.beats[0]
     });
     S.lastDialogue = { type: 'dialogue', speaker: 'player', text };
     S.lastSpeaker = 'player';
@@ -680,6 +709,7 @@ async function sendTurn({ text, justice = null, historical = false, prop = null,
   try {
     const data = await storyTurn({
       sessionId: S.sessionId,
+      hearingId: S.hearingId,
       role: S.role,
       playerId: S.playerId,
       beatIndex: oldBeat,
@@ -722,24 +752,24 @@ function toggleAutoPlay() {
   if (S.autoPlay) queueAutoPlay(1000);
   else clearAutoTimer();
   renderHUD();
-  if (S.autoPlay) ui.toast(`${CANONICAL_META.title}：按固定脚本推进。随时可以点“暂停”或直接输入。`, 'info', 3600);
+  if (S.autoPlay) ui.toast(`${S.pack.meta.title}：按固定脚本推进。随时可以点“暂停”或直接输入。`, 'info', 3600);
 }
 
 function canRejoin() {
-  return S.role === 'jensen' && S.canonicalMode && S.diverged && !S.ending && S.sceneIndex < CANONICAL_SCENES.length - 1;
+  return !S.pack.locked && S.role === 'jensen' && S.canonicalMode && S.diverged && !S.ending && S.sceneIndex < S.scenes.length - 1;
 }
 
 function rejoinTargetIndex() {
-  const later = CANONICAL_SCENES.findIndex((s, i) => i > S.sceneIndex && s.beatIndex >= S.beatIndex);
+  const later = S.scenes.findIndex((s, i) => i > S.sceneIndex && s.beatIndex >= S.beatIndex);
   if (later >= 0) return later;
-  return Math.max(0, Math.min(S.sceneIndex + 1, CANONICAL_SCENES.length - 1));
+  return Math.max(0, Math.min(S.sceneIndex + 1, S.scenes.length - 1));
 }
 
 function openRejoinConfirm() {
   if (!canRejoin()) return;
   const target = rejoinTargetIndex();
-  const scene = CANONICAL_SCENES[target];
-  const beat = BEATS[scene.beatIndex] || BEATS[0];
+  const scene = S.scenes[target];
+  const beat = S.beats[scene.beatIndex] || S.beats[0];
   ui.openModal({
     title: '回到记录线？',
     subtitle: 'REJOIN THE RECORD',
@@ -773,6 +803,7 @@ async function rejoinCanonical() {
   try {
     const data = await storyTurn({
       sessionId: S.sessionId,
+      hearingId: S.hearingId,
       role: S.role,
       playerId: S.playerId,
       beatIndex: S.beatIndex,
@@ -853,7 +884,6 @@ function act(text, opts = {}) {
 /* ══════════════════════════════════════════════════════════════
    render
    ══════════════════════════════════════════════════════════════ */
-const SENATOR_ROW = ['scott', 'warren', 'kennedy', 'banks', 'cortez', 'rounds', 'ricketts', 'britt'];
 
 function focusComposer() {
   if (!S.started || S.busy || S.ending || S.autoPlay) return;
@@ -929,18 +959,31 @@ function renderAll() {
 
 function renderHUD() {
   if (!qs('#screen-story')) return;
-  const shown = S.beatIndex >= BEATS.length ? BEATS[BEATS.length - 1] : BEATS[Math.max(0, Math.min(S.beatIndex, BEATS.length - 1))];
+  const shown = S.beatIndex >= S.beats.length ? S.beats[S.beats.length - 1] : S.beats[Math.max(0, Math.min(S.beatIndex, S.beats.length - 1))];
   qs('#story-beat-num').textContent = S.lang === 'en' ? `Act ${shown.n}` : `第 ${shown.n} 幕`;
   qs('#story-beat-title').textContent = beatTitle(shown);
   qs('#story-beat-en').textContent = shown.en;
-  const clockTurn = S.diverged
-    ? Math.max(Number(S.state.turns) || 0, Math.min(24, S.sceneIndex * 2))
-    : (S.sceneIndex >= CANONICAL_SCENES.length - 1 ? 24 : Math.min(24, S.sceneIndex * 2));
-  const slot = hearingSlot(clockTurn);
+  const locked = Boolean(S.pack.locked);
+  const storyScreen = qs('#screen-story');
+  if (storyScreen) storyScreen.classList.toggle('is-closed-door', locked);
+  const live = qs('#story-live');
+  if (live) live.textContent = S.pack.liveLabel || (S.lang === 'en' ? 'LIVE' : '直播');
+  const date = qs('#story-date');
+  if (date) date.textContent = S.pack.dateLabel || '';
   const clock = qs('#story-clock');
   if (clock) {
-    clock.textContent = slot.time;
-    clock.title = slot.phase;
+    if (S.pack.clock) {
+      const idx = Math.max(0, Math.min(S.pack.clock.length - 1, S.sceneIndex));
+      clock.textContent = S.pack.clock[idx];
+      clock.title = S.lang === 'en' ? 'Closed session · approx. 3 hours' : '闭门会 · 约 3 小时';
+    } else {
+      const clockTurn = S.diverged
+        ? Math.max(Number(S.state.turns) || 0, Math.min(24, S.sceneIndex * 2))
+        : (S.sceneIndex >= S.scenes.length - 1 ? 24 : Math.min(24, S.sceneIndex * 2));
+      const slot = hearingSlot(clockTurn);
+      clock.textContent = slot.time;
+      clock.title = slot.phase;
+    }
   }
   qs('#story-fidelity').textContent = `${Math.round(S.state.fidelity)}%`;
   qs('#story-momentum').textContent = momentumLabel(S.state.momentum);
@@ -949,12 +992,16 @@ function renderHUD() {
   const mode = qs('#story-mode');
   const modeLabel = qs('#story-mode-label');
   if (mode && modeLabel) {
-    if (S.role !== 'jensen') {
+    if (locked) {
+      mode.dataset.mode = 'closed';
+      const progress = `${Math.min(S.scenes.length, S.sceneIndex + 1)}/${S.scenes.length}`;
+      modeLabel.textContent = `${S.lang === 'en' ? 'Closed reconstruction' : '闭门重构'} · ${progress}`;
+    } else if (S.role !== 'jensen') {
       mode.dataset.mode = 'free';
       modeLabel.textContent = S.lang === 'en' ? 'Questioning' : '质询模式';
     } else if (S.canonicalMode && !S.diverged) {
       mode.dataset.mode = 'canonical';
-      const progress = `${Math.min(CANONICAL_SCENES.length, S.sceneIndex + 1)}/${CANONICAL_SCENES.length}`;
+      const progress = `${Math.min(S.scenes.length, S.sceneIndex + 1)}/${S.scenes.length}`;
       modeLabel.textContent = `${t('recordReplay')} · ${progress}${S.rejoined ? ` · ${t('rejoinedMode')}` : ''}`;
     } else {
       mode.dataset.mode = 'free';
@@ -977,7 +1024,7 @@ function renderHUD() {
   const warningCount = qs('#story-warning-count');
   if (warnings && warningCount) {
     const n = Number(S.state.outbursts || 0);
-    warnings.hidden = n <= 0;
+    warnings.hidden = locked || n <= 0;
     warningCount.textContent = `${n}/5`;
     const pips = qs('#story-warning-pips');
     if (pips) pips.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
@@ -995,12 +1042,19 @@ function renderHUD() {
 
   const label = qs('#story-input-label');
   const storyInput = qs('#story-input');
-  if (label) label.textContent = S.diverged ? (S.lang === 'en' ? 'Free play' : '自由发挥') : t('inputLabel');
+  const send = qs('#story-send');
+  if (label) label.textContent = locked
+    ? (S.lang === 'en' ? 'Closed record' : '闭门记录')
+    : (S.diverged ? (S.lang === 'en' ? 'Free play' : '自由发挥') : t('inputLabel'));
   if (storyInput) {
-    storyInput.placeholder = S.diverged
-      ? t('placeholderFree')
-      : (S.rejoined ? t('placeholderRejoined') : t('placeholderCanonical'));
+    storyInput.placeholder = locked
+      ? t('placeholderClosed')
+      : (S.diverged
+        ? t('placeholderFree')
+        : (S.rejoined ? t('placeholderRejoined') : t('placeholderCanonical')));
+    storyInput.disabled = S.busy || Boolean(S.ending) || locked;
   }
+  if (send) send.disabled = S.busy || Boolean(S.ending) || locked;
   paintHealth();
 }
 
@@ -1008,7 +1062,7 @@ function renderSenators() {
   const row = qs('#senator-row');
   if (!row) return;
   row.classList.toggle('is-outburst', Boolean(S.lastOutburst));
-  const ids = [...SENATOR_ROW];
+  const ids = [...S.senatorRow];
   if (S.role === 'senator' && !ids.includes(S.playerId)) ids.splice(2, 0, S.playerId);
   const active = S.lastSpeaker && S.lastSpeaker !== 'jensen' && S.lastSpeaker !== 'player' ? S.lastSpeaker : null;
   if (active && CHARACTERS[active] && !ids.includes(active)) ids.push(active);
@@ -1070,6 +1124,8 @@ function renderSpeech() {
 function renderScene() {
   const node = qs('#scene-text');
   if (!node) return;
+  const sceneLabel = qs('.scene-label');
+  if (sceneLabel) sceneLabel.textContent = S.pack.locked ? S.pack.meta.sceneLabel : t('sceneLabel');
   const text = S.narration.slice(-2).join(' ').trim() || currentBeat().scene || '';
   node.textContent = text.length > 320 ? text.slice(0, 318) + '…' : text;
 }
@@ -1078,16 +1134,18 @@ function renderAdvice() {
   const wrap = qs('#advice-list');
   if (!wrap) return;
   const hint = qs('#advice-hint');
-  if (hint) hint.textContent = S.counselReaction
-    ? (S.lang === 'en' ? 'Damage control first · then answer' : '先处理刚才的出格 · 再回答')
-    : (S.role !== 'jensen'
-      ? t('questioningMode')
-      : (S.diverged ? t('adviceHintFree')
-        : (S.rejoined ? t('adviceHintRejoined') : t('adviceHint'))));
+  if (hint) hint.textContent = S.pack.locked
+    ? t('adviceHintClosed')
+    : (S.counselReaction
+      ? (S.lang === 'en' ? 'Damage control first · then answer' : '先处理刚才的出格 · 再回答')
+      : (S.role !== 'jensen'
+        ? t('questioningMode')
+        : (S.diverged ? t('adviceHintFree')
+          : (S.rejoined ? t('adviceHintRejoined') : t('adviceHint')))));
   const input = qs('#story-input');
   const send = qs('#story-send');
-  if (input) input.disabled = S.busy || Boolean(S.ending);
-  if (send) send.disabled = S.busy || Boolean(S.ending);
+  if (input) input.disabled = S.busy || Boolean(S.ending) || S.pack.locked;
+  if (send) send.disabled = S.busy || Boolean(S.ending) || S.pack.locked;
   if (S.ending) {
     wrap.innerHTML = `<div class="advice-empty">${t('adviceOver')}</div>`;
     return;
@@ -1113,12 +1171,15 @@ function renderAdvice() {
         </div>`;
       })()
     : '';
-  wrap.innerHTML = reaction + S.suggestions.map((x, i) => {
+  const closedNote = S.pack.locked
+    ? `<div class="advice-locked-note">${esc(t('adviceLockedNote'))}</div>`
+    : '';
+  wrap.innerHTML = reaction + closedNote + S.suggestions.map((x, i) => {
     const j = JUSTICES[x.justice];
     if (!j) return '';
     const hist = x.historical ? ' is-historical' : '';
     const canonical = x.canonical ? ' is-canonical' : '';
-    const meta = x.canonical ? t('adviceDefault') : t('adviceFree');
+    const meta = S.pack.locked ? t('adviceClosed') : (x.canonical ? t('adviceDefault') : t('adviceFree'));
     const label = String(x.label || '建议').replace(/^按记录\s*·\s*/, '');
     return `<button class="advice-card${hist}${canonical}" type="button" data-advice-index="${i}">
       <div class="advice-headline">
@@ -1129,7 +1190,7 @@ function renderAdvice() {
         </div>
       </div>
       <div class="advice-text">${esc(x.text)}</div>
-      ${x.canonical ? `<div class="advice-default">${t('adviceDefaultNote')}</div>` : ''}
+      ${x.canonical && !S.pack.locked ? `<div class="advice-default">${t('adviceDefaultNote')}</div>` : ''}
     </button>`;
   }).join('');
   qsa('[data-advice-index]', wrap).forEach((card) => {
@@ -1231,6 +1292,7 @@ function openRecord() {
 function beatDateLabel(beat) {
   if (!beat) return '';
   if (S.lang !== 'en') return beat.dateLabel || '';
+  if (beat.dateEn) return beat.dateEn;
   const part = /下午/.test(beat.dateLabel) ? 'Afternoon' : /傍晚/.test(beat.dateLabel) ? 'Evening' : 'Morning';
   return `December 4 · ${part}`;
 }
@@ -1560,6 +1622,9 @@ function openAboutBench() {
 function openSources() {
   const en = S.lang === 'en';
   const body = `
+    ${S.pack.locked ? `<div class="story-settings-note" style="border-color:rgba(216,87,74,.55)">
+      <b>${en ? 'THIS EPISODE' : '本章节说明'}</b><br />${esc(S.pack.meta.sourceNote || '')}
+    </div>` : ''}
     <div class="story-settings-note" style="border-color:rgba(216,87,74,.35)">
       <b>${en ? 'FACT vs FICTION' : '先看事实边界 / FACT vs FICTION'}</b><br />
       ${en
@@ -1600,7 +1665,8 @@ function openSources() {
    ending
    ══════════════════════════════════════════════════════════════ */
 function canContinueCanonical() {
-  return S.canonicalMode
+  return !S.pack.locked
+    && S.canonicalMode
     && !S.diverged
     && S.role === 'jensen'
     && Number(S.state.turns || 0) < 24
@@ -1641,6 +1707,12 @@ function showEnding(ending) {
     })
   };
   if (S.rejoined) e.outcome = `${e.outcome || ''}${e.outcome ? ' · ' : ''}中途归队`;
+  qs('#ending-date').textContent = S.pack.locked
+    ? 'WASHINGTON, D.C. · DECEMBER 10, 2026 · FINAL EDITION'
+    : 'WASHINGTON, D.C. · DECEMBER 4, 2026 · FINAL EDITION';
+  qs('#ending-case').textContent = S.pack.locked
+    ? 'HPSCI / 2026.12.10 / CLOSED'
+    : 'S. HRG. 119-1203 / 2026.12.04';
   qs('#ending-headline').textContent = e.headline;
   qs('#ending-body').textContent = e.body;
   qs('#ending-outcome').textContent = e.outcome || 'FINAL EDITION';
@@ -1805,6 +1877,12 @@ function bind() {
     if (langBtn) { setLang(langBtn.dataset.lang); return; }
     const langToggle = e.target.closest('[data-lang-toggle]');
     if (langToggle) { setLang(getLang() === 'en' ? 'zh' : 'en'); return; }
+    const hearingStart = e.target.closest('[data-start-hearing]');
+    if (hearingStart) {
+      e.preventDefault();
+      startStory('jensen', 'jensen', hearingStart.dataset.startHearing || DEFAULT_HEARING);
+      return;
+    }
     const start = e.target.closest('[data-start-role]');
     if (start) {
       e.preventDefault();
@@ -1832,7 +1910,7 @@ function bind() {
       return;
     }
     if (e.target.closest('#ending-replay')) {
-      startStory(S.role, S.playerId);
+      startStory(S.role, S.playerId, S.hearingId);
       return;
     }
     if (e.target.closest('#story-autoplay')) {

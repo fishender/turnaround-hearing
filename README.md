@@ -1,4 +1,4 @@
-# 逆转听证会 · 第二日 / TURNAROUND HEARING — THE RECORD
+# 逆转听证会 · 两场听证 / TURNAROUND HEARING — THE RECORD
 
 > 2026 年 12 月 4 日，华盛顿 Hart 216。
 > 真实世界在这一天公布的是众议院闭门记录；本作把它推演成一场**架空的参议院续会**。
@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing)
 
-**Version:** v1.1.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md)
+**Version:** v2.0.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -16,7 +16,7 @@
 - **第一人称证人席**：前方是议席上排开的参议员，谁发言谁放大；脚下是证人桌，前方是记者席的长枪短炮。
 - 左侧是 **辩护律师顾问席**：3 位轮流出现的真实辩护律师（游戏化扮演，池中共 5 位）实时给出行动建议。你可以直接点一张卡片，也可以自己写。
 - 右侧是 **文件架**：背景事实只在卷宗文件里；主画面不灌设定。
-- 默认沿 **2026-12-03 公开听证 + 2026-12-04 闭门记录** 的真实节拍推进；一旦你自由发挥，DeepSeek 会立刻按每个人物的人设与立场继续推演，不强行拉回历史。
+- 12/4 章节默认沿 **2026-12-03 公开听证 + 2026-12-04 闭门记录** 的真实节拍推进；一旦你自由发挥，DeepSeek 会立刻按每个人物的人设与立场继续推演，不强行拉回历史。12/10 章节是 **HPSCI 闭门会固定重构**，不开放即兴。
 - 每一轮都写入 **服务端日志文件**：完整提示词、AI 原始输出、归一化结果、玩家选择、状态变化，方便倒查逻辑。
 
 ---
@@ -42,7 +42,20 @@ npm start
 3. 一进画面就是证人席视角：前方一排参议员，谁提问谁放大；桌面下方是 **大字提问字幕**（移动端在画面上方），左侧是 3 张 **律师建议**，右侧是 **文件架**，下方是输入框。
 4. 点左侧建议直接发送；或在底部输入框自由写一句话/一个动作，按 Enter。**进入听证会、每轮回答完成、从文件弹窗返回后，输入框会自动获得焦点**；不需要每次用鼠标点一下。**输入框留空直接点“发言”** 时，记录模式会自动采用“按记录”默认卡，自由模式会自动采用第一条建议。
 5. 想查背景点右侧文件；想回看全文点 **记录**；想倒查点 **日志**。
-6. 默认路径 12 幕（对应 6 个节拍，每个节拍 1–3 幕）；点“自动播放”可像录像一样走完。自由发挥后按 6 个节拍继续推演，最后生成报纸结局，并提供 Markdown / JSONL 日志下载。
+6. 12/4 章节默认路径 12 幕（对应 6 个节拍，每个节拍 1–3 幕）；点“自动播放”可像录像一样走完。自由发挥后按 6 个节拍继续推演，最后生成报纸结局，并提供 Markdown / JSONL 日志下载。12/10 章节为 12 幕固定重构，每幕一张“按公开记录”卡。
+
+## 两场听证 / 两个章节
+
+标题页现在直接给两张听证卡：
+
+| 章节 | 日期 | 形式 | 适合 |
+|---|---|---|---|
+| **12月4日 · 公开续会** | 2026-12-04 | 12 幕固定记录 + DeepSeek 自由发挥 | 想玩“逆转裁判式”自由质证、对骂、延长听证 |
+| **12月10日 · 闭门听证** | 2026-12-10 | 12 幕固定公开记录重构，不开放即兴 | 想看 HPSCI 闭门会后的两党反应与 Vera Rubin 新模式 |
+
+12/10 是 **classified hearing，没有公开 transcript**。游戏不假装知道密室里的真实问答：它只用黄仁勋的公开开场陈述、议员会后公开发言和公开报道做戏剧化重构，并在界面和结局中明确标注。完整时间线与“下一场公开听证”状态见 [`docs/HEARINGS.md`](docs/HEARINGS.md)。
+
+---
 
 经典证词模式（4 条证词、追问、出示证物、OBJECTION、S/A/B/C 结局）仍保留在：
 
@@ -54,7 +67,7 @@ npm start
 
 - **中文 / English** 开关在 Key 门、标题页、设置里；切换会刷新页面，并写入 `?lang=en` / `?lang=zh`。
 - **中文模式**：默认 12 幕脚本、AI 自由分支、对白和叙事全部中文；英文引语会翻译，专有名词（人名、公司、机构缩写）保留。系统提示词会强制模型不得输出完整英文句子。
-- **English mode**：默认 12 幕使用 `canonical.en.js` 的英文脚本；自由分支仍由 DeepSeek 生成，但服务端会再做一次翻译 pass，把 JSON 里的叙事、对白、建议、结局翻成英文，保留 speaker/justice/file ID。标题、Key 门、HUD、律师席、事实边界/来源、人物档案、设置、开场 138/122 修正、结局、文件标题、**卷宗卡片摘要与正文、记录/完整实录/日志弹窗、16 位人物分析**都已英文同步。
+- **English mode**：默认 12 幕使用 `canonical.en.js` 的英文脚本；自由分支仍由 DeepSeek 生成，但服务端会再做一次翻译 pass，把 JSON 里的叙事、对白、建议、结局翻成英文，保留 speaker/justice/file ID。标题、Key 门、HUD、律师席、事实边界/来源、人物档案、设置、开场 138/122 修正、结局、文件标题、**卷宗卡片摘要与正文、记录/完整实录/日志弹窗、18 位人物分析**都已英文同步。
 - 英文模式的卷宗正文已由 `public/js/evidence-en.js` 独立提供；英文自由分支会比中文多一次模型调用（生成 + 翻译）。旧版 `classic.html` 是独立旧剧本，仍以中文为主，不在主叙事路径内。
 
 ## 新版核心机制
@@ -298,11 +311,11 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 │   │   ├── ui.js               # 弹窗、toast、FX
 │   │   └── store.js            # localStorage
 │   ├── assets/hearing-room.svg
-│   └── assets/portraits/      # 16 张参议员/证人照片 + 5 位律师照片
+│   └── assets/portraits/      # 18 张议员/证人照片 + 5 位律师照片
 ├── logs/sessions/              # 每局 JSONL + 可下载 Markdown
 ├── tests/                      # node:test：旧版 + 叙事版 + 服务端
 ├── scripts/                    # 无头 Chrome 验收脚本
-├── PERSONAS.md                 # 16 位听证人物 + 5 位真实辩护律师
+├── PERSONAS.md                 # 18 位听证人物 + 5 位真实辩护律师
 ├── PHOTO_CREDITS.md            # 人物照片来源与授权说明
 └── README.md
 ```
@@ -315,11 +328,11 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 41 项测试全部通过：
+当前 44 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
-- **12 幕记录重演脚本完整性 + 服务端固定回放 12 轮不调用模型**；
+- **12/4 与 12/10 两套 12 幕脚本完整性 + 服务端固定回放不调用模型**；
 - **回到记录线：从目标幕继续固定脚本，历史线封顶 95% 并保留偏离标记**；
 - **21 位角色均有本地照片文件 + 来源/授权字段**；
 - **强情绪表情变体：15 位议员 + Jensen 的 shocked/angry 速写不会共用同一张脸**（真实照片表情需要图像模型或授权表情照；当前强情绪仍用 SVG 速写，原因见「已知限制」）；
@@ -329,14 +342,15 @@ npm test
 - **事实边界：138/122 次数、近 12 小时闭门访谈、上海设备证词、架空 12/4 续会、真实律师姓名**；
 - **严肃/搞怪双路径：程序性建议不误报；非辱骂玩笑会被现场接住并显示在主讲字幕**；
 - **中英双语 canonical 12 幕结构、英文服务端回放**；
-- **16 份卷宗正文/摘要与 16 位人物分析的英文覆盖，测试禁止英文界面回退中文**；
+- **16 份卷宗正文/摘要与 18 位人物分析的英文覆盖，测试禁止英文界面回退中文**；
 - 建议缺失/归一化/最终 ending 鲁棒性；
 - 历史偏离一定降低历史线；开场不改变状态；
 - 服务端静态、健康检查、无 Key 401、路径穿越拒绝。
 
 浏览器 / 服务端验收（本机已跑）：
 
-- 12 幕记录重演 → 固定结局，0 次模型调用，13 条日志全部 `model=canonical-script`；
+- 12/4 12 幕记录重演 → 固定结局，0 次模型调用，13 条日志全部 `model=canonical-script`；
+- 12/10 闭门会 → 12 幕固定重构，1 张公开记录卡/幕，输入禁用，结局含“没有公开 transcript”标注；
 - 自动播放：开局点一次，约 35 秒走完 12 幕；
 - 自由偏离：点非默认卡或输入自由文本 → HUD 变“自由发挥 · 第 N 轮”，AI 接管；
 - 出格顾问席回归：`node scripts/outburst-advice-test.mjs` → 警告出现后必须显示红色“顾问席反应”条，三张卡全部点名被冒犯者且为止损动作，不能出现“按记录”或下一议题卡；
@@ -367,9 +381,10 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
 
 ## 人物照片
 
-角色肖像放在 `public/assets/portraits/`，共 16 张参议员/证人照片 + 5 位律师照片：
+角色肖像放在 `public/assets/portraits/`，共 18 张议员/证人照片 + 5 位律师照片：
 
 - 15 位参议员：Congress.gov 官方议员肖像（公有领域）；Angela Alsobrooks 使用 VotersRight / unitedstates images 的官方肖像。
+- 2 位众议员：Rick Crawford、Jim Himes，使用 U.S. Congress / unitedstates images 官方肖像（公有领域）。
 - 5 位辩护律师：真实照片，来源见 PHOTO_CREDITS；游戏内为角色扮演。
 - 黄仁勋：NVIDIA Newsroom 高管头像（© NVIDIA，用于同人/评论性展示；商业发行前请确认授权）。
 
@@ -386,6 +401,9 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/english-dossier.jpg`](docs/screens/english-dossier.jpg)：英文人物档案与人物分析。
   - [`docs/screens/canonical-ending-continue.jpg`](docs/screens/canonical-ending-continue.jpg)：12 幕结局页的“继续听证 · 自由发挥”入口。
   - [`docs/screens/continued-hearing.jpg`](docs/screens/continued-hearing.jpg)：继续后主席追问“你还有话要说吗”，听证进入延长阶段。
+  - [`docs/screens/two-hearings-title.jpg`](docs/screens/two-hearings-title.jpg)：标题页选择 12/4 公开续会或 12/10 闭门听证。
+  - [`docs/screens/closed-door-hearing.jpg`](docs/screens/closed-door-hearing.jpg)：SCIF 闭门会；无媒体、固定公开记录卡、输入禁用。
+  - [`docs/screens/closed-door-ending.jpg`](docs/screens/closed-door-ending.jpg)：12/10 闭门重构结局，明确标注“没有公开 transcript”。
 
 ## License / 授权
 

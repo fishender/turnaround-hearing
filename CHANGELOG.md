@@ -12,6 +12,36 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.0.0] - 2026-12-12
+
+### Added
+
+- **Two selectable hearings** on the title screen: the December 4 public
+  continuation (replay + free DeepSeek branch) and the December 10 HPSCI
+  closed-door session.
+- **December 10 episode**: 12 bilingual scenes, fixed public-record
+  reconstruction, SCIF styling, closed-session clock, one public-record card
+  per scene, and a dedicated ending.
+- House Intelligence profiles for **Rick Crawford** and **Jim Himes**, with
+  public-domain portraits and credits.
+- `docs/HEARINGS.md` with the hearing timeline, the closed-session caveat and
+  the pending December 17 Lutnick session.
+- Hearing registry (`public/js/hearings.js`) and hearing-aware server
+  canonical replay. Unknown IDs fall back to 12/04.
+- Chinese and English browser checks for the hearing selector and the closed
+  episode.
+
+### Changed
+
+- The title screen now presents **two hearing cards** instead of a single role
+  launcher.
+- The 12/10 episode deliberately disables free input: classified hearing has
+  no public transcript, so the game does not pretend to know the secret
+  exchanges.
+- The 12/10 ending uses the HPSCI date and case label instead of the Senate
+  Banking header.
+- Test count: 44.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added

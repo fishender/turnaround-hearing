@@ -54,38 +54,40 @@
       <header class="title-top">
         <div class="title-brand">
           <span class="brand-mark">§</span>
-          <span class="brand-text">SENATE BANKING COMMITTEE<br /><em>THE RECORD · DAY TWO</em></span>
+          <span class="brand-text">U.S. CONGRESS · THE RECORD<br /><em>TWO HEARINGS · 12.04 / 12.10</em></span>
         </div>
         <div class="live-bug"><span class="live-dot"></span> LIVE <span class="live-time" id="live-clock">09:30:00</span></div>
-        <div class="title-case">S. HRG. 119-1203 <span>/</span> 2026.12.04 <span>/</span> HART 216 <span>/</span> <span data-app-version>v—</span></div>
+        <div class="title-case">THE RECORD <span>/</span> 12.04 + 12.10 <span>/</span> HART 216 + SCIF <span>/</span> <span data-app-version>v—</span></div>
       </header>
 
       <main class="title-main story-title-main">
-        <div class="title-kicker"><span>政治讽刺 · DeepSeek 实时叙事</span><span class="kicker-line"></span><span>第二日 · 记录之日</span></div>
+        <div class="title-kicker"><span>政治讽刺 · DeepSeek 实时叙事</span><span class="kicker-line"></span><span>两场听证会 · 任选一场</span></div>
         <h1 class="logo">
           <span class="logo-cn">逆转</span><span class="logo-cn logo-gold">听证会</span>
           <span class="logo-stamp">THE RECORD</span>
         </h1>
         <div class="logo-en">TURNAROUND HEARING</div>
-        <div class="logo-sub"><span>THE</span> RECORD <span>·</span> DAY TWO</div>
+        <div class="logo-sub"><span>THE</span> RECORD <span>·</span> 12.04 / 12.10</div>
         <p class="title-lead">
-          2026 年 12 月 4 日，华盛顿。真实世界在这一天公布的是众议院闭门记录。<br />
-          本作把它推演成一场不存在的“架空续会”。<br />
+          2026 年 12 月 4 日，公开续会；12 月 10 日，闭门听证。<br />
+          两场都从证人席开始。你可以任选一场，也可以两场都走一遍。<br />
           <strong>这不是一场审判。但每一句话，都会被写进记录。</strong>
         </p>
 
-        <div class="role-launch-row role-launch-row--single">
-          <button class="role-launch role-launch--jensen" type="button" data-start-role="jensen">
-            <span class="role-launch-num">A</span>
-            <span class="role-launch-body"><b>以黄仁勋出庭</b><small>THE WITNESS</small><em>你坐在证人席。没有律师，只有一件皮夹克和满屋子的记录。</em></span>
+        <div class="hearings-label"><span>选择听证会</span><small>CHOOSE THE HEARING</small></div>
+        <div class="role-launch-row hearing-choice-row">
+          <button class="role-launch role-launch--jensen" type="button" data-start-role="jensen" data-start-hearing="1204" id="start-1204">
+            <span class="role-launch-num">01</span>
+            <span class="role-launch-body"><b>12月4日 · 公开续会</b><small>THE PUBLIC RECORD</small><em>12 幕固定记录 + DeepSeek 自由发挥。架空续会，不是真实听证。</em></span>
             <span class="role-launch-arrow">→</span>
           </button>
-          <button class="role-launch role-launch--senator" type="button" data-start-role="senator" hidden aria-hidden="true" tabindex="-1">
-            <span class="role-launch-num">B</span>
-            <span class="role-launch-body"><b>以参议员质询</b><small>THE QUESTIONER</small><em>你坐在质询席。选一位真实参议员，用几分钟问出破绽。</em></span>
+          <button class="role-launch role-launch--closed" type="button" data-start-hearing="1210" id="start-1210">
+            <span class="role-launch-num">02</span>
+            <span class="role-launch-body"><b>12月10日 · 闭门听证</b><small>THE CLOSED DOOR</small><em>HPSCI 闭门会。无公开 transcript；12 幕公开记录重构，不开放即兴。</em></span>
             <span class="role-launch-arrow">→</span>
           </button>
         </div>
+        <p class="hearing-note" id="hearing-note">12/10 闭门会没有公开逐字记录；该章节为公开声明与会后发言的戏剧化重构。</p>
 
         <div class="title-actions story-title-actions">
           <a class="btn btn-ghost" href="classic.html"><span>经典证词模式</span><span class="btn-sub">CLASSIC</span></a>
@@ -95,7 +97,7 @@
         </div>
 
         <div class="title-meta">
-          <span><b>6</b> 幕叙事</span>
+          <span><b>2</b> 场听证</span>
           <span><b>15</b> 位真实参议员</span>
           <span><b>5</b> 位辩护律师</span>
           <span id="ai-badge" class="ai-badge"><i></i> 检查 DeepSeek…</span>
@@ -111,7 +113,7 @@
         <div class="ticker-label">C-SPAN 3</div>
         <div class="ticker-track">
           <div class="ticker-content">
-            <span>DAY TWO — THE RECORD IS PUBLIC</span><span>●</span>
+            <span>TWO HEARINGS — 12.04 / 12.10</span><span>●</span>
             <span>138 × “I DO NOT RECALL”</span><span>●</span>
             <span>THE DEVICES: PUBLIC vs CLOSED DOOR</span><span>●</span>
             <span>SINGAPORE: 22% OF REVENUE</span><span>●</span>
@@ -127,8 +129,8 @@
     <section id="screen-story" class="screen" aria-label="听证会">
       <header class="hearing-hud">
         <div class="hh-left">
-          <span class="hh-live"><i></i> LIVE</span>
-          <span class="hh-date">2026.12.04 <em>/</em> DAY TWO</span>
+          <span class="hh-live"><i></i> <span id="story-live">LIVE</span></span>
+          <span class="hh-date" id="story-date">2026.12.04 <em>/</em> DAY TWO</span>
           <span class="hh-clock" id="story-clock">10:00 AM</span>
           <span class="hh-divider"></span>
           <span id="story-beat-num">第 1 幕</span>
@@ -238,12 +240,12 @@
       <div class="ending-bg" aria-hidden="true"></div>
       <header class="ending-top">
         <div class="ending-live"><i></i> THE HEARING IS ADJOURNED</div>
-        <div class="ending-case">S. HRG. 119-1203 / 2026.12.04</div>
+        <div class="ending-case" id="ending-case">S. HRG. 119-1203 / 2026.12.04</div>
       </header>
       <main class="ending-main">
         <article class="ending-paper">
           <div class="ending-masthead">THE COMPUTE TRIAL</div>
-          <div class="ending-date">WASHINGTON, D.C. · DECEMBER 4, 2026 · FINAL EDITION</div>
+          <div class="ending-date" id="ending-date">WASHINGTON, D.C. · DECEMBER 4, 2026 · FINAL EDITION</div>
           <div class="ending-outcome" id="ending-outcome">FINAL EDITION</div>
           <h2 id="ending-headline">…</h2>
           <p id="ending-body">…</p>

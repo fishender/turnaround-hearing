@@ -23,9 +23,17 @@ const DICT = {
     keyTestFail: '连接失败：{err}',
     keySavedToast: 'DeepSeek 已就绪。选择你的席位开始。',
     keyNoKeyGate: '没有 Key，不能进入叙事模式。',
-    titleKicker: '<span>政治讽刺 · DeepSeek 实时叙事</span><span class="kicker-line"></span><span>架空续会 · 记录之日</span>',
-    titleDay: '架空续会 · 记录之日',
-    titleLead: '2026 年 12 月 4 日，华盛顿。真实世界在这一天公布的是众议院闭门记录。<br />本作把它推演成一场不存在的“架空续会”。<br /><strong>这不是一场审判。但每一句话，都会被写进记录。</strong>',
+    titleKicker: '<span>政治讽刺 · DeepSeek 实时叙事</span><span class="kicker-line"></span><span>两场听证会 · 任选一场</span>',
+    titleDay: '两场听证会',
+    titleLead: '2026 年 12 月 4 日，公开续会；12 月 10 日，闭门听证。<br />两场都从证人席开始。你可以任选一场，也可以两场都走一遍。<br /><strong>这不是一场审判。但每一句话，都会被写进记录。</strong>',
+    hearingsLabel: '<span>选择听证会</span><small>CHOOSE THE HEARING</small>',
+    hearingPublicTitle: '12月4日 · 公开续会',
+    hearingPublicKicker: 'THE PUBLIC RECORD',
+    hearingPublicDesc: '12 幕固定记录 + DeepSeek 自由发挥。架空续会，不是真实听证。',
+    hearingClosedTitle: '12月10日 · 闭门听证',
+    hearingClosedKicker: 'THE CLOSED DOOR',
+    hearingClosedDesc: 'HPSCI 闭门会。无公开 transcript；12 幕公开记录重构，不开放即兴。',
+    hearingNote: '12/10 闭门会没有公开逐字记录；该章节为公开声明与会后发言的戏剧化重构。',
     roleJensen: '以黄仁勋出庭',
     roleJensenDesc: '你坐在证人席。没有律师，只有一件皮夹克和满屋子的记录。',
     roleSenator: '以参议员质询',
@@ -33,8 +41,8 @@ const DICT = {
     classic: '经典证词模式',
     dossier: '人物档案',
     config: '设置',
-    metaBeats: '<b>6</b> 幕叙事',
-    metaSenators: '<b>15</b> 位真实参议员',
+    metaBeats: '<b>2</b> 场听证',
+    metaSenators: '<b>17</b> 位真实议员',
     metaJustices: '<b>5</b> 位辩护律师',
     disclaimer: '政治讽刺同人游戏。公开事实与真实姓名为底本，对话与偏离历史后的后果为虚构演绎。',
     sources: '资料来源 / 免责声明',
@@ -59,6 +67,10 @@ const DICT = {
     adviceOver: '听证会已经休会。',
     adviceBusy: '书记员正在记录…<br />律师们在等你的下一句话。',
     adviceEmpty: '律师正在翻记录。',
+    adviceHintClosed: '闭门会 · 按公开记录推进',
+    adviceLockedNote: '12/10 为闭门会，没有公开 transcript。本段是固定公开记录重构，不开放即兴输入。',
+    adviceClosed: '公开记录 · 重构',
+    placeholderClosed: '闭门会为固定公开记录重构，不开放即兴输入。',
     counselReaction: '顾问席反应',
     adviceDefault: '按记录 · 默认',
     adviceFree: '自由发挥',
@@ -90,7 +102,7 @@ const DICT = {
     loadingTitle: '书记员正在整理记录…',
     backTitle: '回到标题',
     loading: ['DeepSeek 正在阅读昨天的证词、今天的闭门记录，以及每位角色的立场。','书记员在找 138 次“我不记得”的那一页。','律师们正在翻同一份记录，但各自看到的东西不一样。','记录不会替任何人说话。它只会在被翻到的时候发出声音。'],
-    beatTitles: { record: '记录之日', devices: '设备', clearance: '安全许可', singapore: '新加坡账本', smuggling: '走私', sixdays: '六天' },
+    beatTitles: { record: '记录之日', devices: '设备', clearance: '安全许可', singapore: '新加坡账本', smuggling: '走私', sixdays: '六天', oath: '宣誓', apology: '道歉', briefing: '通报与设备', rubin: 'Vera Rubin', anger: '两党怒火', door: '门后' },
     momentumLabels: { low: '不利', under: '承压', even: '胶着', up: '有利', high: '占上风' },
     language: '语言',
     languageHint: '切换后页面会刷新；默认路径和 AI 叙事都会使用该语言。',
@@ -119,9 +131,17 @@ const DICT = {
     keyTestFail: 'Connection failed: {err}',
     keySavedToast: 'DeepSeek ready. Choose your seat.',
     keyNoKeyGate: 'No key. Narrative mode cannot start.',
-    titleKicker: '<span>POLITICAL SATIRE · DEEPSEEK LIVE NARRATIVE</span><span class="kicker-line"></span><span>ALTERNATE CONTINUATION · THE RECORD</span>',
-    titleDay: 'ALTERNATE CONTINUATION · THE RECORD',
-    titleLead: 'Washington, D.C. · December 4, 2026. In the real world, this was the day the House transcript was released.<br />This game turns it into an alternate-history Senate continuation that never happened.<br /><strong>This is not a trial. But every word will go into the record.</strong>',
+    titleKicker: '<span>POLITICAL SATIRE · DEEPSEEK LIVE NARRATIVE</span><span class="kicker-line"></span><span>TWO HEARINGS · CHOOSE ONE</span>',
+    titleDay: 'TWO HEARINGS',
+    titleLead: 'December 4: a public continuation. December 10: a closed-door HPSCI hearing.<br />Two rooms, one witness. Choose one, or play both.<br /><strong>This is not a trial. But every word will go into the record.</strong>',
+    hearingsLabel: '<span>CHOOSE THE HEARING</span><small>TWO ROOMS · ONE WITNESS</small>',
+    hearingPublicTitle: 'December 4 · Public Continuation',
+    hearingPublicKicker: 'THE PUBLIC RECORD',
+    hearingPublicDesc: '12-scene replay plus a free DeepSeek branch. An alternate continuation, not a real hearing.',
+    hearingClosedTitle: 'December 10 · The Closed Door',
+    hearingClosedKicker: 'THE CLOSED DOOR',
+    hearingClosedDesc: 'HPSCI closed session. No public transcript; a 12-scene public-record reconstruction. No free play.',
+    hearingNote: 'There is no public transcript of the December 10 closed session. This chapter is a dramatic reconstruction from public statements and post-hearing remarks.',
     roleJensen: 'Testify as Jensen Huang',
     roleJensenDesc: 'You are at the witness table. No lawyer. Just a leather jacket and a room full of records.',
     roleSenator: 'Question as a senator',
@@ -129,8 +149,8 @@ const DICT = {
     classic: 'Classic testimony',
     dossier: 'Dossiers',
     config: 'Settings',
-    metaBeats: '<b>6</b> acts',
-    metaSenators: '<b>15</b> real senators',
+    metaBeats: '<b>2</b> hearings',
+    metaSenators: '<b>17</b> real legislators',
     metaJustices: '<b>5</b> defense counsel',
     disclaimer: 'A political-satire fan game. Public facts and real names are the base; dialogue and consequences of deviation are fiction.',
     sources: 'Sources / disclaimer',
@@ -155,6 +175,10 @@ const DICT = {
     adviceOver: 'The hearing is adjourned.',
     adviceBusy: 'The clerk is writing…<br />Counsel awaits your next line.',
     adviceEmpty: 'Counsel is reading the record.',
+    adviceHintClosed: 'CLOSED SESSION · public record only',
+    adviceLockedNote: 'The December 10 session has no public transcript. This is a fixed public-record reconstruction; free input is disabled.',
+    adviceClosed: 'PUBLIC RECORD · RECONSTRUCTION',
+    placeholderClosed: 'Closed session — fixed public-record reconstruction. Free input is disabled.',
     counselReaction: 'COUNSEL REACTS',
     adviceDefault: 'On the record · Default',
     adviceFree: 'Free play',
@@ -186,7 +210,7 @@ const DICT = {
     loadingTitle: 'The clerk is assembling the record…',
     backTitle: 'Back to title',
     loading: ['DeepSeek is reading yesterday’s testimony, today’s transcript, and every character’s position.','The clerk is looking for the page with 138 “I don’t recall”s.','Counsel is reading the same record and seeing different things.','The record speaks only when someone turns to it.'],
-    beatTitles: { record: 'The Record', devices: 'The Devices', clearance: 'The Clearance', singapore: 'The Singapore Ledger', smuggling: 'Smuggling', sixdays: 'Six Days' },
+    beatTitles: { record: 'The Record', devices: 'The Devices', clearance: 'The Clearance', singapore: 'The Singapore Ledger', smuggling: 'Smuggling', sixdays: 'Six Days', oath: 'The Oath', apology: 'The Apology', briefing: 'Briefings & Devices', rubin: 'Vera Rubin', anger: 'Bipartisan Anger', door: 'After the Door' },
     momentumLabels: { low: 'Adverse', under: 'Under pressure', even: 'Contested', up: 'Advantage', high: 'Upper hand' },
     language: 'Language',
     languageHint: 'The page reloads on switch. The default path and AI narrative both use this language.',
@@ -235,6 +259,7 @@ export function roleLabel(id) {
     warren: 'Ranking Member, Senate Banking Committee (D-MA)'
   };
   if (en[id]) return en[id];
+  if (c.roleEn) return c.roleEn;
   if (c.party === 'J') return getLang() === 'en' ? 'Defense counsel' : '辩护律师';
   return `Member, Senate Banking Committee (${c.party})`;
 }
@@ -253,8 +278,8 @@ export function applyI18n() {
   const lang = getLang();
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.title = lang === 'en'
-    ? 'Turnaround Hearing · Day Two · Alternate Continuation · THE RECORD'
-    : '逆转听证会 · 第二日 · 架空续会 · THE RECORD';
+    ? 'Turnaround Hearing · Two Hearings · THE RECORD'
+    : '逆转听证会 · 两场听证 · THE RECORD';
   const setText = (sel, key) => {
     const n = document.querySelector(sel);
     if (n) n.textContent = t(key);
@@ -274,10 +299,14 @@ export function applyI18n() {
   setHTML('.title-meta span:nth-child(2)', 'metaSenators');
   setHTML('.title-meta span:nth-child(3)', 'metaJustices');
   setHTML('.title-lead', 'titleLead');
-  setText('[data-start-role="jensen"] b', 'roleJensen');
-  setText('[data-start-role="jensen"] em', 'roleJensenDesc');
-  setText('[data-start-role="senator"] b', 'roleSenator');
-  setText('[data-start-role="senator"] em', 'roleSenatorDesc');
+  setHTML('.hearings-label', 'hearingsLabel');
+  setText('#start-1204 b', 'hearingPublicTitle');
+  setText('#start-1204 small', 'hearingPublicKicker');
+  setText('#start-1204 em', 'hearingPublicDesc');
+  setText('#start-1210 b', 'hearingClosedTitle');
+  setText('#start-1210 small', 'hearingClosedKicker');
+  setText('#start-1210 em', 'hearingClosedDesc');
+  setText('#hearing-note', 'hearingNote');
   const classic = document.querySelector('.title-actions a[href="classic.html"] span:first-child');
   if (classic) classic.textContent = t('classic');
   const dossier = document.querySelector('.title-actions [data-story="dossier"] span:first-child');

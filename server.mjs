@@ -15,18 +15,15 @@ import crypto from 'node:crypto';
 import { CHARACTERS } from './public/js/data.js';
 import { buildJudgeMessages, normalizeJudgeResult, judgeMeta } from './lib/semantic-judge.mjs';
 import { buildOutburstCounsel } from './lib/counsel-response.mjs';
+import { getHearing } from './public/js/hearings.js';
 import {
   BEATS, STORY_FILES, JUSTICES,
   buildStoryMessages, normalizeStoryResult, fallbackStoryResult,
   applyStoryState, storyFileFor
 } from './public/js/story-data.js';
 import {
-  CANONICAL_SCENES, CANONICAL_ENDING, CONTEMPT_ENDING,
-  canonicalScene, canonicalSuggestions
+  CANONICAL_SCENES, canonicalScene, canonicalSuggestions
 } from './public/js/canonical.js';
-import {
-  CANONICAL_SCENES_EN, CANONICAL_ENDING_EN, CONTEMPT_ENDING_EN
-} from './public/js/canonical.en.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
@@ -291,9 +288,15 @@ async function appendLog(sessionId, entry) {
  * diverged. */
 async function handleCanonicalStory(res, { body, sessionId, role, playerId, stateBefore }) {
   const lang = body.lang === 'en' ? 'en' : 'zh';
-  const scenes = lang === 'en' ? CANONICAL_SCENES_EN : CANONICAL_SCENES;
-  const canonicalEnding = lang === 'en' ? CANONICAL_ENDING_EN : CANONICAL_ENDING;
-  const contemptEnding = lang === 'en' ? CONTEMPT_ENDING_EN : CONTEMPT_ENDING;
+  const hearing = getHearing(body.hearingId, lang);
+  const scenes = hearing.scenes;
+  const canonicalEnding = hearing.ending;
+  const contemptEnding = hearing.contempt;
+  const beats = hearing.beats;
+  const suggestionsFor = (scene) => {
+    const all = canonicalSuggestions(scene);
+    return hearing.locked ? all.filter((s) => s.canonical) : all;
+  };
   const rawIndex = Math.trunc(Number(body.sceneIndex));
   const sceneIndex = clamp(Number.isFinite(rawIndex) ? rawIndex : 0, 0, scenes.length - 1);
   const scene = scenes[sceneIndex];
@@ -312,7 +315,7 @@ async function handleCanonicalStory(res, { body, sessionId, role, playerId, stat
   if (isOpening) {
     result = {
       blocks: scene.question,
-      suggestions: canonicalSuggestions(scene),
+      suggestions: suggestionsFor(scene),
       state_delta: { momentum: 0, fidelity: 0 },
       historical: true,
       unlocked_files: [...scene.files],
@@ -327,7 +330,7 @@ async function handleCanonicalStory(res, { body, sessionId, role, playerId, stat
   } else if (isRejoin) {
     result = {
       blocks: scene.question,
-      suggestions: canonicalSuggestions(scene),
+      suggestions: suggestionsFor(scene),
       state_delta: { momentum: 0, fidelity: 0 },
       historical: true,
       unlocked_files: [...scene.files],
@@ -345,7 +348,7 @@ async function handleCanonicalStory(res, { body, sessionId, role, playerId, stat
     const nextScene = scenes[sceneIndex + 1] || null;
     result = {
       blocks: nextScene ? nextScene.question : canonicalEnding.blocks,
-      suggestions: nextScene ? canonicalSuggestions(nextScene) : [],
+      suggestions: nextScene ? suggestionsFor(nextScene) : [],
       state_delta: { ...scene.stateDelta },
       historical: true,
       unlocked_files: nextScene ? [...nextScene.files] : [],
@@ -354,13 +357,13 @@ async function handleCanonicalStory(res, { body, sessionId, role, playerId, stat
       source: 'canonical'
     };
     stateAfter = applyStoryState(stateBefore, result, { historical: true, isOpening: false });
-    nextBeatIndex = nextScene ? nextScene.beatIndex : BEATS.length;
+    nextBeatIndex = nextScene ? nextScene.beatIndex : beats.length;
     nextSceneIndex = nextScene ? sceneIndex + 1 : sceneIndex + 1;
     responseScene = nextScene || null;
   }
 
-  const beat = BEATS[scene.beatIndex] || BEATS[0];
-  const nextBeat = BEATS[nextBeatIndex] || null;
+  const beat = beats[scene.beatIndex] || beats[0];
+  const nextBeat = beats[nextBeatIndex] || null;
   const turn = isOpening ? 0 : stateBefore.turns + 1;
   const logEntry = {
     ts: new Date().toISOString(),
@@ -377,6 +380,8 @@ async function handleCanonicalStory(res, { body, sessionId, role, playerId, stat
     aiHistorical: true,
     isOpening,
     mode: 'canonical',
+    hearingId: hearing.id,
+    hearingTitle: hearing.titleZh,
     lang,
     rejoin: isRejoin,
     sceneId: scene.id,
@@ -402,18 +407,22 @@ async function handleCanonicalStory(res, { body, sessionId, role, playerId, stat
     degraded: false,
     canonical: true,
     lang,
+    hearingId: hearing.id,
+    hearingTitle: lang === 'en' ? hearing.titleEn : hearing.titleZh,
+    hearingLocked: Boolean(hearing.locked),
+    hearingNote: hearing.meta?.note || '',
     rejoined: isRejoin,
     sessionId,
     result,
     state: stateAfter,
     nextBeatIndex,
-    nextBeat: nextBeat ? { n: nextBeat.n, id: nextBeat.id, title: nextBeat.title, en: nextBeat.en, dateLabel: nextBeat.dateLabel } : null,
-    beat: { n: beat.n, id: beat.id, title: beat.title, en: beat.en, dateLabel: beat.dateLabel },
+    nextBeat: nextBeat ? { n: nextBeat.n, id: nextBeat.id, title: nextBeat.title, en: nextBeat.en, dateLabel: nextBeat.dateLabel, dateEn: nextBeat.dateEn } : null,
+    beat: { n: beat.n, id: beat.id, title: beat.title, en: beat.en, dateLabel: beat.dateLabel, dateEn: beat.dateEn },
     sceneIndex: nextSceneIndex,
     sceneId: responseScene?.id || null,
     sceneCount: scenes.length,
     log: { jsonl: `/api/log/${sessionId}.jsonl`, md: `/api/log/${sessionId}.md`, file: `logs/sessions/${sessionId}.jsonl`, written: logged },
-    meta: { model: 'canonical-script', usage: null, latency_ms: 0, key_source: KEY_SOURCE }
+    meta: { version: APP_VERSION, model: 'canonical-script', usage: null, latency_ms: 0, key_source: KEY_SOURCE }
   });
 }
 
@@ -435,15 +444,26 @@ async function handleStory(req, res) {
 
   const sessionId = safeSessionId(body.sessionId) || `th-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
   const lang = body.lang === 'en' ? 'en' : 'zh';
-  const contemptEnding = lang === 'en' ? CONTEMPT_ENDING_EN : CONTEMPT_ENDING;
+  const hearing = getHearing(body.hearingId, lang);
+  const beats = hearing.beats;
+  const contemptEnding = hearing.contempt;
   const role = body.role === 'senator' ? 'senator' : 'jensen';
   const playerId = role === 'senator' && CHARACTERS[body.playerId] ? body.playerId : (role === 'senator' ? 'warren' : 'jensen');
-  const beatIndex = clamp(Number(body.beatIndex) || 0, 0, BEATS.length - 1);
-  const beat = BEATS[beatIndex];
-  const nextBeat = BEATS[beatIndex + 1] || null;
+  const beatIndex = clamp(Number(body.beatIndex) || 0, 0, beats.length - 1);
+  const beat = beats[beatIndex];
+  const nextBeat = beats[beatIndex + 1] || null;
   const stateBefore = normalizeState(body.state);
   if (body.canonical === true && role === 'jensen') {
     return handleCanonicalStory(res, { body, sessionId, role, playerId, stateBefore });
+  }
+  if (hearing.locked) {
+    return json(res, 400, {
+      ok: false,
+      code: 'HEARING_LOCKED',
+      error: lang === 'en'
+        ? 'The December 10 closed-door episode is a fixed public-record reconstruction. Free play is not available.'
+        : '12月10日闭门会为固定公开记录重构，不开放即兴自由发挥。'
+    });
   }
   const rawAction = String(body.action || '').trim();
   const action = (rawAction || (beatIndex === 0 ? '开庭' : '（沉默，等待对方继续。）')).slice(0, 1200);
@@ -720,8 +740,8 @@ async function handleStory(req, res) {
     result,
     state: stateAfter,
     nextBeatIndex,
-    nextBeat: nextBeat ? { n: nextBeat.n, id: nextBeat.id, title: nextBeat.title, en: nextBeat.en, dateLabel: nextBeat.dateLabel } : null,
-    beat: { n: beat.n, id: beat.id, title: beat.title, en: beat.en, dateLabel: beat.dateLabel },
+    nextBeat: nextBeat ? { n: nextBeat.n, id: nextBeat.id, title: nextBeat.title, en: nextBeat.en, dateLabel: nextBeat.dateLabel, dateEn: nextBeat.dateEn } : null,
+    beat: { n: beat.n, id: beat.id, title: beat.title, en: beat.en, dateLabel: beat.dateLabel, dateEn: beat.dateEn },
     log: { jsonl: `/api/log/${sessionId}.jsonl`, md: `/api/log/${sessionId}.md`, file: `logs/sessions/${sessionId}.jsonl`, written: logged },
     meta: { version: APP_VERSION, model: upstream?.model || null, usage: upstream?.usage || null, latency_ms: upstream ? (upstream.latency + translationMs) : (Date.now() - started), judge_latency_ms: judgeMs, judge_error: judgeError, translated: Boolean(translationRaw), translation_ms: translationMs, key_source: KEY_SOURCE }
   });

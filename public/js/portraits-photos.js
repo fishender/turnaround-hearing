@@ -35,6 +35,19 @@ export const PORTRAIT_PHOTOS = {
   reed: CONGRESS('reed', 'https://www.congress.gov/img/member/r000122.jpg'),
   blunt: CONGRESS('blunt', 'https://www.congress.gov/img/member/b001303_200.jpg'),
   cramer: CONGRESS('cramer', 'https://www.congress.gov/img/member/c001096_200.jpg'),
+  crawford: {
+    src: 'assets/portraits/crawford.jpg',
+    credit: 'Official U.S. Congress portrait via unitedstates images',
+    license: 'Public domain (U.S. government work)',
+    source: 'https://unitedstates.github.io/images/congress/450x550/C001087.jpg'
+  },
+  himes: {
+    src: 'assets/portraits/himes.jpg',
+    credit: 'Official U.S. Congress portrait via unitedstates images',
+    license: 'Public domain (U.S. government work)',
+    source: 'https://unitedstates.github.io/images/congress/450x550/H001047.jpg'
+  },
+
   alsobrooks: {
     src: 'assets/portraits/alsobrooks.jpg',
     credit: 'Official Senate portrait via VotersRight / unitedstates images',

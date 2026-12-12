@@ -66,6 +66,13 @@
 
 .role-launch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: clamp(16px, 3vh, 28px); max-width: 780px; }
 .role-launch-row--single { grid-template-columns: minmax(0, 1fr); max-width: 620px; }
+.role-launch-row.hearing-choice-row { max-width: 900px; margin-top: 10px; }
+.hearings-label { display: flex; align-items: baseline; gap: 10px; margin-top: clamp(16px, 3vh, 28px); }
+.hearings-label span { font-family: var(--font-serif); font-size: 17px; letter-spacing: .06em; color: var(--gold-hi); }
+.hearings-label small { font-family: var(--font-mono); font-size: 8px; letter-spacing: .2em; color: var(--faint); }
+.hearing-note { max-width: 900px; margin-top: 7px; font-size: 9.5px; line-height: 1.6; color: #8f8b82; }
+.role-launch--closed { --role-line: #c9a227; --role-glow: rgba(201,162,39,.35); }
+.role-launch--closed .role-launch-num { border-color: #c9a227; color: #e8c96a; }
 .role-launch[hidden] { display: none; }
 .role-launch {
   position: relative; display: flex; align-items: flex-start; gap: 12px; text-align: left;
@@ -367,6 +374,10 @@
   .title-kicker { font-size: 8px; gap: 6px; }
   .title-kicker .kicker-line { display: none; }
   .role-launch-row { grid-template-columns: 1fr; max-width: 620px; }
+  .role-launch-row.hearing-choice-row { max-width: 620px; }
+  #screen-story.is-closed-door .senator-row { width: 320px; height: 160px; top: 20%; gap: 10px; }
+  #screen-story.is-closed-door .senator { flex-basis: 130px; max-width: 130px; }
+  #screen-story.is-closed-door .senator.is-active { flex-basis: 150px; max-width: 150px; }
   .role-launch { min-height: 96px; }
   .title-meta { flex-wrap: wrap; }
   .story-hud { grid-template-columns: 1fr auto; flex-basis: 58px; padding: 0 10px; gap: 8px; }
@@ -727,6 +738,24 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
 .story-history.is-collapsed .history-list, .story-history.is-collapsed .history-all { display: none; }
 .story-history.is-collapsed .history-head button { transform: rotate(180deg); }
 
+/* closed-door / SCIF episode */
+#screen-story.is-closed-door .press-row,
+#screen-story.is-closed-door .pov-cam-left,
+#screen-story.is-closed-door .pov-cam-right { display: none; }
+#screen-story.is-closed-door .senator-row {
+  left: 50%; right: auto; top: 22%; bottom: auto; width: 440px; height: 210px;
+  transform: translateX(-50%); justify-content: center; gap: 24px;
+}
+#screen-story.is-closed-door .senator { flex: 0 1 180px; max-width: 180px; height: 100%; }
+#screen-story.is-closed-door .senator.is-active { flex-basis: 210px; max-width: 210px; }
+#screen-story.is-closed-door .dais-front { display: none; }
+#screen-story.is-closed-door .hh-live { color: #e8c96a; border-color: rgba(201,162,39,.5); }
+#screen-story.is-closed-door .scene-strip { border-color: rgba(201,162,39,.28); }
+#screen-story.is-closed-door .speech-bubble { border-color: rgba(201,162,39,.55); }
+.advice-locked-note { padding: 8px 9px; border: 1px dashed rgba(201,162,39,.35); background: rgba(201,162,39,.06); color: #cfc5ad; font-size: 9.5px; line-height: 1.55; }
+#story-input:disabled { opacity: .55; cursor: not-allowed; }
+#story-send:disabled { opacity: .45; cursor: not-allowed; }
+
 /* press cameras in the foreground */
 .press-row { position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
 .press-cam { position: absolute; width: 92px; height: 140px; opacity: .92; filter: drop-shadow(0 8px 20px rgba(0,0,0,.7)); }
@@ -928,4 +957,11 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
   .story-form textarea { min-height: 42px; }
   .story-form .btn { min-height: 42px; }
   .witness-zone { height: 30%; }
+}
+
+/* closed-door portrait sizing on small screens (must follow the base rule) */
+@media (max-width: 820px) {
+  #screen-story.is-closed-door .senator-row { left: 50%; right: auto; width: 320px; height: 160px; top: 20%; gap: 10px; transform: translateX(-50%); }
+  #screen-story.is-closed-door .senator { flex-basis: 130px; max-width: 130px; }
+  #screen-story.is-closed-door .senator.is-active { flex-basis: 150px; max-width: 150px; }
 }

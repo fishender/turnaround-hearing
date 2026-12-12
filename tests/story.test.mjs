@@ -132,7 +132,7 @@ test('every file and cast card has an English body, not a Chinese fallback', () 
     assert.ok(summary && summary.length > 60, `${evidence.id} English summary`);
     assert.doesNotMatch(summary, /[\u4e00-\u9fff]/, `${evidence.id} summary contains Chinese text`);
   }
-  assert.equal(Object.keys(CHARACTER_ANALYSIS_EN).length, 16);
+  assert.equal(Object.keys(CHARACTER_ANALYSIS_EN).length, 18);
   for (const text of Object.values(CHARACTER_ANALYSIS_EN)) {
     assert.ok(text.length > 80);
     assert.doesNotMatch(text, /[\u4e00-\u9fff]/);

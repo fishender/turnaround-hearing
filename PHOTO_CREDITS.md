@@ -2,7 +2,7 @@
 
 本项目是政治讽刺同人游戏。参议员、黄仁勋与五位辩护律师使用公开照片用于角色识别与戏仿，不表示本人认可、参与或背书。
 
-## 参议员 / U.S. Senators
+## 国会议员 / Members of Congress
 
 以下为 Congress.gov 官方议员肖像（公有领域 / U.S. government work），本地文件位于 `public/assets/portraits/`：
 
@@ -22,6 +22,8 @@
 | Jack Reed | `reed.jpg` | https://www.congress.gov/img/member/r000122.jpg |
 | Lisa Blunt Rochester | `blunt.jpg` | https://www.congress.gov/img/member/b001303_200.jpg |
 | Kevin Cramer | `cramer.jpg` | https://www.congress.gov/img/member/c001096_200.jpg |
+| Rick Crawford | `crawford.jpg` | https://unitedstates.github.io/images/congress/450x550/C001087.jpg （U.S. Congress official portrait / unitedstates images，公有领域） |
+| Jim Himes | `himes.jpg` | https://unitedstates.github.io/images/congress/450x550/H001047.jpg （U.S. Congress official portrait / unitedstates images，公有领域） |
 | Angela Alsobrooks | `alsobrooks.jpg` | https://media.votersright.org/politicians/A000382/450.jpg （VotersRight / unitedstates images 官方肖像） |
 
 ## 辩护律师顾问 / Defense Counsel

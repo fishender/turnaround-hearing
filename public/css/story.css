@@ -715,24 +715,24 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
 
 /* live transcript rail (bottom-right) */
 .story-history {
-  position: absolute; z-index: 23; right: 10px; bottom: 18px; width: 240px;
+  position: absolute; z-index: 23; right: 10px; bottom: 18px; width: 252px;
   max-height: min(28vh, 252px); display: flex; flex-direction: column; gap: 5px;
   padding: 8px 8px 7px; border: 1px solid rgba(201,162,39,.24); border-radius: 3px;
   background: linear-gradient(180deg, rgba(12,15,20,.94), rgba(7,8,11,.96));
   backdrop-filter: blur(8px); box-shadow: 0 16px 45px rgba(0,0,0,.55);
 }
 .history-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; flex: 0 0 auto; }
-.history-head b { display: block; font-family: var(--font-serif); font-size: 14px; letter-spacing: .03em; color: #eadfc8; }
-.history-head small { display: block; margin-top: 1px; font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .1em; color: var(--gold); }
+.history-head b { display: block; font-family: var(--font-serif); font-size: 16px; letter-spacing: .03em; color: #eadfc8; }
+.history-head small { display: block; margin-top: 1px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; color: var(--gold); }
 .history-head button { width: 21px; height: 21px; flex: 0 0 auto; border: 1px solid var(--line-soft); background: transparent; color: var(--muted); font-size: 13px; line-height: 1; }
 .history-list { flex: 1 1 auto; min-height: 54px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 3px 3px 1px; }
 .history-item { padding: 4px 5px 5px 7px; margin-bottom: 4px; border-left: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.025); }
 .history-item.is-you { border-left-color: rgba(118,185,0,.7); background: rgba(118,185,0,.06); }
 .history-item.is-counsel { border-left-color: rgba(185,167,255,.55); }
-.history-item b { display: block; font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .03em; color: rgba(226,196,120,.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item b { display: block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .03em; color: rgba(226,196,120,.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .history-item.is-you b { color: #c9ef91; }
-.history-item p { margin-top: 1px; font-family: var(--font-serif); font-size: 9.5px; line-height: 1.45; color: #d9d1c2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.history-all { flex: 0 0 auto; border: 0; border-top: 1px solid rgba(255,255,255,.08); background: transparent; color: var(--gold-hi); font-family: var(--font-mono); font-size: 7px; letter-spacing: .04em; padding: 4px 0 0; text-align: left; }
+.history-item p { margin-top: 2px; font-family: var(--font-serif); font-size: 12.5px; line-height: 1.55; color: #e1d9ca; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.history-all { flex: 0 0 auto; border: 0; border-top: 1px solid rgba(255,255,255,.08); background: transparent; color: var(--gold-hi); font-family: var(--font-mono); font-size: 9px; letter-spacing: .04em; padding: 5px 0 0; text-align: left; }
 .history-all:hover { color: #fff0b0; }
 .story-history.is-collapsed { max-height: 42px; padding-bottom: 6px; }
 .story-history.is-collapsed .history-list, .story-history.is-collapsed .history-all { display: none; }
@@ -757,7 +757,7 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
 #story-send:disabled { opacity: .45; cursor: not-allowed; }
 
 /* press cameras in the foreground */
-.press-row { position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+.press-row { position: absolute; inset: 0; z-index: 19; pointer-events: none; overflow: hidden; }
 .press-cam { position: absolute; width: 92px; height: 140px; opacity: .92; filter: drop-shadow(0 8px 20px rgba(0,0,0,.7)); }
 .press-cam > span { position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: 6px; letter-spacing: .12em; color: rgba(255,255,255,.35); white-space: nowrap; }
 .pc-body { position: absolute; left: 10px; top: 12px; width: 72px; height: 46px; border-radius: 4px; background: linear-gradient(160deg, #2a2f36, #0c0e12); border: 1px solid #454c55; box-shadow: 0 3px 0 #050608; }
@@ -769,12 +769,12 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
 .pc-tripod::before { transform: rotate(25deg); }
 .pc-tripod::after { transform: rotate(-25deg); }
 .pc-flash { position: absolute; left: 28px; top: 5px; width: 42px; height: 30px; background: radial-gradient(ellipse, rgba(255,255,240,.95), rgba(255,255,220,.15) 45%, transparent 70%); opacity: 0; animation: flashPop 7s infinite; }
-.pc1 { left: 1.2%; bottom: 1%; transform: scale(1.08); }
-.pc2 { left: 7.8%; bottom: 7%; transform: scale(.8); }
-.pc3 { right: 7.8%; bottom: 7%; transform: scale(.8); }
-.pc4 { right: 1.2%; bottom: 1%; transform: scale(1.08); }
-.pc5 { left: 14%; bottom: -2%; transform: scale(.62); opacity: .55; }
-.pc6 { right: 14%; bottom: -2%; transform: scale(.62); opacity: .55; }
+.pc1 { left: 1.2%; bottom: 14%; transform: scale(1.08); }
+.pc2 { left: 7.8%; bottom: 18%; transform: scale(.8); }
+.pc3 { right: 7.8%; bottom: 18%; transform: scale(.8); }
+.pc4 { right: 1.2%; bottom: 14%; transform: scale(1.08); }
+.pc5 { left: 14%; bottom: 20%; transform: scale(.62); opacity: .55; }
+.pc6 { right: 14%; bottom: 20%; transform: scale(.62); opacity: .55; }
 .pc2 .pc-flash { animation-delay: 2.4s; }
 .pc3 .pc-flash { animation-delay: 4.8s; }
 .pc4 .pc-flash { animation-delay: 1.2s; }
@@ -875,7 +875,7 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
   .story-history { display: none; }
 }
 @media (max-width: 1350px) {
-  .story-history { width: 220px; }
+  .story-history { width: 240px; }
 }
 @media (max-width: 1100px) {
   .advice-panel { width: 320px; }
@@ -921,8 +921,8 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
   .advice-text { font-size: 13px; line-height: 1.55; }
   .file-shelf { display: none; }
   .press-cam.pc2, .press-cam.pc3, .press-cam.pc5, .press-cam.pc6 { display: none; }
-  .pc1 { left: -10px; bottom: 4%; transform: scale(.6); }
-  .pc4 { right: -10px; bottom: 4%; transform: scale(.6); }
+  .pc1 { left: -10px; bottom: 18%; transform: scale(.6); }
+  .pc4 { right: -10px; bottom: 18%; transform: scale(.6); }
   .witness-zone { height: 31%; }
   .witness-plate { top: -10px; }
   .table-mic { display: none; }

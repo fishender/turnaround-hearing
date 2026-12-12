@@ -12,6 +12,21 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.1.3] - 2026-12-12
+
+### Changed
+
+- Right-side dialogue history is now wider (252px) with a 12.5px body,
+  8.5px speaker names, four-line messages and a 9px “full record” link.
+- Press-camera graphics moved below the portrait row and lowered behind the
+  history, speech bubble, advice panel and file shelf. They no longer cover
+  the transcript.
+
+### Tests
+
+- Browser check asserts the history body is at least 12px and the press-camera
+  z-index is below the history z-index.
+
 ## [2.1.2] - 2026-12-12
 
 ### Fixed

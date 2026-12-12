@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.1.2 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.1.3 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -157,9 +157,10 @@ npm start
 - **自由发挥 ≠ 被冒犯：** 只有辱骂、威胁、蔑视或明确挑衅才触发红色“现场反应”条、警告和清场升级。按律师建议做程序性请求、读原文、引用卷宗、承认小错或让步时，议员会正常追问，但不会自动变成“凝重/震惊/暴怒”；历史线仍会因离开默认记录而下降，这是“偏离记录”的代价，不是道德警告。
 - 默认路径的 12 幕结束后，会进入固定的休会/传唤 Lutnick 结局；自由路径则按 momentum、fidelity 和 AI 的推演生成结局。
 - 12/4 这场“续会”本身是架空设定：真实 12/4 的主事件是闭门记录公开，游戏把它压缩成当天上午的听证会。英文引语尽量保留原句，中文为叙事转写。
-- **右下角对话记录**：固定显示最近 40 条玩家/议员对白，可上下滚动、自动跟随最新一句；点“查看完整记录”打开全文。
+- **右下角对话记录**：固定显示最近 40 条玩家/议员对白，**正文 12.5px**、姓名 8.5px、最多 4 行，可上下滚动、自动跟随最新一句；点“查看完整记录”打开全文。
 - **听证会时钟**：HUD 从 10:00 AM 走到 4:30 PM，12:00–1:00 为午休；自由分支第 9–13 轮会弹出休庭提示，最后一轮显示 4:30 PM 休会。
 - **音效**：法槌、反对、快门、倒吸气、旁听席骚动、翻卷宗、心跳、压力上升等由 WebAudio 实时合成；没有直接采样《逆转裁判》。来源与可替换的 CC0 方向见 [`AUDIO_CREDITS.md`](AUDIO_CREDITS.md)。
+- **记者相机让位**：相机图形移到参议员照片下方，层级降到历史记录/字幕/文件架之下，不再盖住右下角对白。
 
 > 也就是说：**想看“会议录像”，一路点默认卡；想玩个性，从任何一句开始自由输入。** AI Key 仍然是进入游戏的前提，但默认路径本身不消耗模型调用。
 

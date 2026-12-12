@@ -27,6 +27,10 @@ console.log('history items', await cdp.eval(`document.querySelectorAll('#history
 console.log('warnings hidden', await cdp.eval(`document.querySelector('#story-warnings')?.hidden`));
 console.log('history box', await cdp.eval(`JSON.stringify((()=>{const n=document.querySelector('#story-history'); const r=n.getBoundingClientRect(); return {display:getComputedStyle(n).display,w:r.width,h:r.height,right:innerWidth-r.right,bottom:innerHeight-r.bottom,overflow:getComputedStyle(document.querySelector('#history-list')).overflowY};})())`));
 await cdp.screenshot('logs/screens/history-rail.png');
+const uiChecks = JSON.parse(await cdp.eval(`JSON.stringify({font:getComputedStyle(document.querySelector('#history-list .history-item p')).fontSize, pressZ:getComputedStyle(document.querySelector('.press-row')).zIndex, historyZ:getComputedStyle(document.querySelector('#story-history')).zIndex})`));
+console.log('history ui', JSON.stringify(uiChecks));
+if (parseFloat(uiChecks.font) < 12) throw new Error('history font too small: ' + uiChecks.font);
+if (Number(uiChecks.pressZ) >= Number(uiChecks.historyZ)) throw new Error('press cameras above history: ' + JSON.stringify(uiChecks));
 const before = await cdp.eval(`document.querySelectorAll('#history-list .history-item').length`);
 await click('#advice-list .advice-card:nth-child(1)');
 await waitFor(async () => await cdp.eval(`document.querySelectorAll('#advice-list .advice-card').length >= 3 && document.querySelector('#story-input') && !document.querySelector('#story-input').disabled`), 'next turn', 120000);

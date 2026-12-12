@@ -12,6 +12,14 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.1.2] - 2026-12-12
+
+### Fixed
+
+- The README’s static-demo screenshot now comes from the live GitHub Pages
+  build, including the real portraits and v2.1.x version label.
+- The live Pages regression also verifies that the portraits actually load.
+
 ## [2.1.1] - 2026-12-12
 
 ### Fixed

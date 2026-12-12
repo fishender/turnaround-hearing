@@ -1,0 +1,32 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9354, profile: '/tmp/chrome-hist-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const errors = [];
+cdp.on('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
+cdp.on('Log.entryAdded', (p) => { if (p.entry?.level === 'error') errors.push(p.entry.text); });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const waitCards = async (max=55) => { for (let i=0;i<max;i++){ const n=await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card').length`); const end=await cdp.eval(`document.querySelector('#screen-ending').classList.contains('is-active')`); if(n>=3||end) return {n,end}; await sleep(1000);} return {n:0,end:false}; };
+await sleep(700); await click('[data-start-role="jensen"]');
+console.log('open', await waitCards());
+for (let t=1;t<=5;t++) {
+  const end = await cdp.eval(`document.querySelector('#screen-ending').classList.contains('is-active')`);
+  if (end) break;
+  const hist = await cdp.eval(`(()=>{const a=[...document.querySelectorAll('#story-suggestions .justice-card')]; const i=a.findIndex(n=>n.classList.contains('is-historical')); return i;})()`);
+  console.log('turn',t,'histIdx',hist,'beat',await text('#story-beat-title'),'fidelity',await text('#story-fidelity'));
+  if (hist < 0) break;
+  await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card')[${hist}].click()`);
+  await sleep(800);
+  const r = await waitCards();
+  console.log(' ->', r, 'beat', await text('#story-beat-title'), 'fidelity', await text('#story-fidelity'), 'turns', await text('#story-turn-count'));
+  await cdp.screenshot(`/tmp/hist-${t}.png`);
+}
+await sleep(1500);
+console.log('ending active', await cdp.eval(`document.querySelector('#screen-ending').classList.contains('is-active')`));
+console.log('ending headline', await text('#ending-headline'));
+console.log('ending stats', await text('#ending-stats'));
+console.log('log links', await cdp.eval(`document.querySelector('#ending-log-links')?.innerHTML.slice(0,300)`));
+await cdp.screenshot('/tmp/hist-ending.png');
+console.log('errors', JSON.stringify(errors));
+cdp.close(); process.exit(0);

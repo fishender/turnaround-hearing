@@ -1,0 +1,14 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9357, profile: '/tmp/chrome-sen2-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const waitCards = async () => { for (let i=0;i<55;i++){ const n=await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card').length`); if(n>=3) return n; await sleep(1000);} return 0; };
+await sleep(500); await click('[data-start-role="senator"]'); await sleep(400); await click('[data-pick-senator="warren"]');
+await waitCards();
+console.log('chapter', await text('#sh-chapter'));
+console.log('last 600 chars', (await text('#story-transcript')).slice(-600));
+console.log('stage', await cdp.eval(`JSON.stringify([...document.querySelectorAll('.story-actor')].map(n=>({id:n.id,char:n.querySelector('svg')?.getAttribute('aria-label'),active:n.classList.contains('is-active')})))`));
+await cdp.screenshot('/tmp/sen2-open.png');
+cdp.close(); process.exit(0);

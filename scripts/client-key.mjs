@@ -1,0 +1,20 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9343, profile: '/tmp/chrome-key-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4174/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+console.log('initial badge', await text('#ai-badge'));
+await cdp.eval(`localStorage.setItem('turnaround.settings.v1', JSON.stringify({apiKey:'sk-test-key',aiEnabled:true,model:'deepseek-chat',difficulty:'rehearsal',playerSenator:'warren'}))`);
+await cdp.send('Page.reload'); await sleep(1400);
+console.log('after key badge', await text('#ai-badge'));
+await click('[data-open="settings"]'); await sleep(400);
+await click('#test-ai'); await sleep(1200);
+console.log('test', await text('#test-result'));
+await cdp.screenshot('/tmp/client-key.png');
+await click('.modal-close'); await sleep(200);
+await click('#btn-start'); await sleep(200); await click('[data-mode="senator"]'); await sleep(200); await click('#btn-start-senator'); await sleep(300); await click('#btn-enter-hearing'); await sleep(900);
+for (let i=0;i<18;i++){ await click('#dialogue-next'); await sleep(150); }
+await sleep(800);
+console.log('tone', await text('.statement .statement-tone'));
+cdp.close(); process.exit(0);

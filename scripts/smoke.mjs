@@ -1,0 +1,13 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9351, profile: '/tmp/chrome-smoke-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1280, height: 800 });
+const errors = [];
+cdp.on('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
+cdp.on('Log.entryAdded', (p) => { if (p.entry?.level === 'error') errors.push(p.entry.text); });
+await sleep(800);
+console.log('badge', await cdp.eval(`document.querySelector('#ai-badge')?.textContent`));
+console.log('screen', await cdp.eval(`document.querySelector('.screen.is-active')?.id`));
+console.log('errors', JSON.stringify(errors));
+await cdp.screenshot('/tmp/smoke-title.png');
+cdp.close(); process.exit(0);

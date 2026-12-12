@@ -1,0 +1,42 @@
+import fs from 'node:fs/promises';
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const token = process.env.ACCESS_TOKEN || (await fs.readFile('/tmp/th-access-token', 'utf8')).trim();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9395, profile: '/tmp/chrome-continue' });
+const cdp = await openPage({ port, url: `http://127.0.0.1:4173/?token=${encodeURIComponent(token)}`, width: 1440, height: 900 });
+const errors = [];
+cdp.on('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
+cdp.on('Log.entryAdded', (p) => { if (p.entry?.level === 'error') errors.push(p.entry.text); });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const waitFor = async (fn, label, timeout = 120000) => {
+  const start = Date.now();
+  while (Date.now() - start < timeout) { if (await fn()) return; await sleep(500); }
+  throw new Error('timeout: ' + label);
+};
+await sleep(900);
+if (await cdp.eval(`!!document.querySelector('#key-gate-start')`)) { await click('#key-gate-start'); await sleep(600); }
+await click('[data-start-role="jensen"]');
+await waitFor(async () => (await cdp.eval(`document.querySelectorAll('#advice-list .advice-card').length`)) >= 3, 'opening');
+await click('#story-autoplay');
+await waitFor(async () => await cdp.eval(`document.querySelector('#screen-ending')?.classList.contains('is-active')`), 'ending', 120000);
+console.log('ending', JSON.stringify(await text('#ending-headline')));
+console.log('continue hidden', await cdp.eval(`document.querySelector('#ending-continue')?.hidden`), 'label', JSON.stringify(await text('#ending-continue')));
+await cdp.screenshot('logs/screens/canonical-ending-continue.png');
+await click('#ending-continue');
+await waitFor(async () => await cdp.eval(`document.querySelector('#screen-story')?.classList.contains('is-active')`), 'back to story');
+await sleep(500);
+console.log('mode after continue', JSON.stringify(await text('#story-mode-label')));
+console.log('rejoin hidden', await cdp.eval(`document.querySelector('#story-rejoin')?.hidden`));
+console.log('input enabled', await cdp.eval(`!document.querySelector('#story-input')?.disabled`));
+await cdp.screenshot('logs/screens/continued-hearing.png');
+await cdp.eval(`(()=>{const n=document.querySelector('#story-input'); n.value='我要求委员会把今天的每一页记录都公开，并让书记员逐页编号。'; n.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#story-form').requestSubmit();})()`);
+await waitFor(async () => (await text('#story-mode-label')).includes('第 14 轮'), 'extended turn', 120000);
+await sleep(400);
+console.log('mode after turn', JSON.stringify(await text('#story-mode-label')));
+console.log('ending visible', await cdp.eval(`document.querySelector('#screen-ending')?.classList.contains('is-active')`));
+console.log('warning hidden', await cdp.eval(`document.querySelector('#story-warnings')?.hidden`));
+console.log('speech', (await text('#speech-name')).slice(0, 40), '|', (await text('#speech-text')).slice(0, 100));
+console.log('errors', JSON.stringify(errors));
+await cdp.screenshot('logs/screens/continued-hearing-turn.png');
+cdp.close(); await sleep(300); process.exit(0);

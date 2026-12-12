@@ -1,0 +1,15 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9356, profile: '/tmp/chrome-dev-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const waitCards = async () => { for (let i=0;i<55;i++){ const n=await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card').length`); if(n>=3) return n; await sleep(1000);} return 0; };
+await sleep(600); await click('[data-start-role="jensen"]'); await waitCards();
+const nonHist = await cdp.eval(`(()=>{const a=[...document.querySelectorAll('#story-suggestions .justice-card')]; return a.findIndex(n=>!n.classList.contains('is-historical'));})()`);
+console.log('nonHist index', nonHist);
+await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card')[${nonHist}].click()`);
+await sleep(600); await waitCards();
+console.log('fidelity after deviation', await text('#story-fidelity'), 'turns', await text('#story-turn-count'), 'beat', await text('#story-beat-title'));
+await cdp.screenshot('/tmp/deviation.png');
+cdp.close(); process.exit(0);

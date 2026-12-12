@@ -1,0 +1,21 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9341, profile: '/tmp/chrome-mobile-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 390, height: 844 });
+await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true, screenWidth: 390, screenHeight: 844 });
+await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+await cdp.send('Page.reload'); await sleep(1200);
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const shot = async (name) => { await sleep(400); await cdp.screenshot(`/tmp/${name}.png`); console.log('shot', name); };
+await shot('mob-title');
+await click('#btn-start'); await sleep(600); await shot('mob-mode');
+await click('[data-mode="senator"]'); await sleep(600); await shot('mob-select');
+await click('#btn-start-senator'); await sleep(600); await shot('mob-brief');
+await click('#btn-enter-hearing'); await sleep(1000);
+for (let i=0;i<20;i++){ await click('#dialogue-next'); await sleep(150); }
+await sleep(600); await shot('mob-cross');
+await click('#act-present'); await sleep(600); await shot('mob-record');
+await click('[data-evidence="DEVICES"]'); await sleep(300); await shot('mob-record-detail');
+await click('.drawer-close'); await sleep(300);
+await click('#dialogue'); await sleep(200);
+await cdp.close(); process.exit(0);

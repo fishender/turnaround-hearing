@@ -1,0 +1,15 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9348, profile: '/tmp/chrome-layout-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const advance = async (n=24) => { for (let i=0;i<n;i++){ await click('#dialogue-next'); await sleep(120); } };
+const present = async (id) => { await click('#btn-present'); await sleep(200); await click(`[data-evidence="${id}"]`); await sleep(100); await click('#btn-present-now'); await sleep(500); };
+await click('#btn-start'); await sleep(150); await click('[data-mode="senator"]'); await sleep(150); await click('#btn-start-senator'); await sleep(250); await click('#btn-enter-hearing'); await sleep(700);
+await advance(18); await sleep(500);
+await present('DEVICES'); await advance(30); await sleep(800);
+await present('SINGAPORE_REVENUE'); await advance(30); await sleep(800);
+await present('BOARD_REVERSAL'); await advance(30); await sleep(800);
+console.log(await cdp.eval(`(()=>{const g=(s)=>{const n=document.querySelector(s); if(!n) return null; const r=n.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,display:getComputedStyle(n).display,hidden:n.hidden};}; return JSON.stringify({screen:g('#screen-game'),stage:g('.stage'),dialogue:g('.dialogue'),desk:g('.stage-desk'),final:g('#final-strike'),bg:g('.stage-bg')},null,2)})()`));
+await cdp.screenshot('/tmp/layout-final.png');
+cdp.close(); process.exit(0);

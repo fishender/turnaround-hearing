@@ -1,0 +1,12 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
+const { port } = await launchChrome({ port: 9362, profile: '/tmp/chrome-smod-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+await sleep(800);
+await click('[data-story="settings"]'); await sleep(500); await cdp.screenshot('/tmp/story-settings.png');
+await click('.modal-close'); await sleep(200);
+await click('[data-story="dossier"]'); await sleep(500); await cdp.screenshot('/tmp/story-dossier.png');
+await click('.modal-close'); await sleep(200);
+await click('[data-story="sources"]'); await sleep(500); await cdp.screenshot('/tmp/story-sources.png');
+cdp.close(); process.exit(0);

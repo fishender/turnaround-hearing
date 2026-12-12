@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101722"/>
+      <stop offset=".45" stop-color="#1b2433"/>
+      <stop offset="1" stop-color="#0b0f16"/>
+    </linearGradient>
+    <linearGradient id="marble" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b3039"/>
+      <stop offset=".35" stop-color="#5a5e63"/>
+      <stop offset=".55" stop-color="#3a3f47"/>
+      <stop offset="1" stop-color="#1b1f26"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b3a22"/>
+      <stop offset=".35" stop-color="#3c2414"/>
+      <stop offset="1" stop-color="#1d120b"/>
+    </linearGradient>
+    <linearGradient id="woodTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5a33"/>
+      <stop offset="1" stop-color="#4a2c18"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14171c"/>
+      <stop offset="1" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="flagRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b6383c"/>
+      <stop offset="1" stop-color="#6d1d22"/>
+    </linearGradient>
+    <linearGradient id="lightBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9b0" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#e8d6a0" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#e8d6a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".82"/>
+    </radialGradient>
+    <pattern id="veins" width="240" height="240" patternUnits="userSpaceOnUse">
+      <path d="M-20 40 C 60 0, 110 90, 250 30" fill="none" stroke="#fff" stroke-width="1" opacity=".07"/>
+      <path d="M-10 160 C 80 120, 150 220, 260 150" fill="none" stroke="#fff" stroke-width=".8" opacity=".05"/>
+      <path d="M40 260 C 100 180, 180 230, 240 210" fill="none" stroke="#fff" stroke-width=".8" opacity=".04"/>
+    </pattern>
+    <pattern id="coffer" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect x="6" y="6" width="108" height="108" fill="none" stroke="#c9a227" stroke-width="1" opacity=".1"/>
+      <rect x="22" y="22" width="76" height="76" fill="none" stroke="#8b7a4a" stroke-width="1" opacity=".08"/>
+    </pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="soft2"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <rect width="1600" height="900" fill="url(#coffer)" opacity=".8"/>
+
+  <!-- back wall panels -->
+  <g opacity=".65">
+    <rect x="220" y="90" width="1160" height="470" fill="#131b26" stroke="#2a3442" stroke-width="2"/>
+    <path d="M220 210 H1380 M220 330 H1380 M220 450 H1380" stroke="#26303c" stroke-width="2"/>
+    <path d="M420 90 V560 M620 90 V560 M820 90 V560 M1020 90 V560 M1220 90 V560" stroke="#202a36" stroke-width="2"/>
+  </g>
+
+  <!-- ceiling arches -->
+  <g fill="none" stroke="#3a4350" stroke-width="3" opacity=".75">
+    <path d="M120 0 V210 C 120 300 190 350 280 350 H 1320 C 1410 350 1480 300 1480 210 V0"/>
+    <path d="M180 0 V200 C 180 270 230 305 300 305 H1300 C1370 305 1420 270 1420 200 V0"/>
+    <path d="M0 250 C 120 250 200 350 200 470 V900" opacity=".5"/>
+    <path d="M1600 250 C 1480 250 1400 350 1400 470 V900" opacity=".5"/>
+  </g>
+
+  <!-- columns -->
+  <g>
+    <rect x="28" y="190" width="112" height="710" fill="url(#marble)"/>
+    <rect x="28" y="190" width="112" height="710" fill="url(#veins)"/>
+    <rect x="8" y="168" width="152" height="34" fill="#3a3f47" stroke="#5f646b"/>
+    <rect x="8" y="202" width="152" height="14" fill="#24282e"/>
+    <path d="M40 216 V880 M80 216 V880 M120 216 V880" stroke="#000" stroke-width="3" opacity=".25"/>
+    <path d="M52 230 V860 M100 230 V860" stroke="#fff" stroke-width="1" opacity=".08"/>
+  </g>
+  <g>
+    <rect x="1460" y="190" width="112" height="710" fill="url(#marble)"/>
+    <rect x="1460" y="190" width="112" height="710" fill="url(#veins)"/>
+    <rect x="1440" y="168" width="152" height="34" fill="#3a3f47" stroke="#5f646b"/>
+    <rect x="1440" y="202" width="152" height="14" fill="#24282e"/>
+    <path d="M1480 216 V880 M1520 216 V880 M1560 216 V880" stroke="#000" stroke-width="3" opacity=".25"/>
+    <path d="M1492 230 V860 M1540 230 V860" stroke="#fff" stroke-width="1" opacity=".08"/>
+  </g>
+
+  <!-- seal and inscription -->
+  <g transform="translate(800 205)" opacity=".9">
+    <circle r="76" fill="#1a2431" stroke="#c9a227" stroke-width="3"/>
+    <circle r="64" fill="none" stroke="#c9a227" stroke-width="1.4" opacity=".8"/>
+    <circle r="52" fill="none" stroke="#e5d49a" stroke-width="1" opacity=".5" stroke-dasharray="2 5"/>
+    <g fill="#c9a227" opacity=".85">
+      <path d="M0 -40 L 7 -14 L 34 -14 L 12 2 L 20 28 L 0 12 L -20 28 L -12 2 L -34 -14 L -7 -14 Z"/>
+      <circle cx="-44" cy="0" r="4"/><circle cx="44" cy="0" r="4"/>
+      <circle cx="0" cy="44" r="4"/><circle cx="0" cy="-44" r="4"/>
+    </g>
+    <text y="88" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="6" fill="#d9c486">UNITED STATES SENATE</text>
+    <text y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" letter-spacing="3.5" fill="#a8965f">COMMITTEE ON BANKING, HOUSING, AND URBAN AFFAIRS</text>
+  </g>
+
+  <!-- flags -->
+  <g transform="translate(300 330)">
+    <rect x="-4" y="-190" width="8" height="430" fill="#6b5b3e"/>
+    <circle cx="0" cy="-192" r="12" fill="#c9a227"/>
+    <path d="M0 -176 C 70 -196 120 -150 190 -174 L 190 40 C 120 64 70 20 0 40 Z" fill="url(#flagRed)"/>
+    <g opacity=".92">
+      <path d="M0 -176 C 70 -196 120 -150 190 -174 L 190 40 C 120 64 70 20 0 40 Z" fill="none" stroke="#e8dcc0" stroke-width="1.5"/>
+      <path d="M0 -158 C 70 -178 120 -132 190 -156 M0 -140 C 70 -160 120 -114 190 -138 M0 -122 C 70 -142 120 -96 190 -120 M0 -104 C 70 -124 120 -78 190 -102 M0 -86 C 70 -106 120 -60 190 -84 M0 -68 C 70 -88 120 -42 190 -66 M0 -50 C 70 -70 120 -24 190 -48 M0 -32 C 70 -52 120 -6 190 -30 M0 -14 C 70 -34 120 12 190 -12 M0 4 C 70 -16 120 30 190 6 M0 22 C 70 2 120 48 190 24" stroke="#e8dcc0" stroke-width="7" opacity=".55"/>
+      <path d="M0 -176 C 28 -186 52 -166 78 -172 L 78 -92 C 52 -86 28 -106 0 -96 Z" fill="#23395f"/>
+      <g fill="#eef0f4">
+        <circle cx="14" cy="-160" r="2.2"/><circle cx="32" cy="-166" r="2.2"/><circle cx="50" cy="-160" r="2.2"/><circle cx="66" cy="-166" r="2.2"/>
+        <circle cx="22" cy="-146" r="2.2"/><circle cx="40" cy="-152" r="2.2"/><circle cx="58" cy="-146" r="2.2"/>
+        <circle cx="14" cy="-132" r="2.2"/><circle cx="32" cy="-138" r="2.2"/><circle cx="50" cy="-132" r="2.2"/><circle cx="66" cy="-138" r="2.2"/>
+        <circle cx="22" cy="-118" r="2.2"/><circle cx="40" cy="-124" r="2.2"/><circle cx="58" cy="-118" r="2.2"/>
+        <circle cx="14" cy="-104" r="2.2"/><circle cx="32" cy="-110" r="2.2"/><circle cx="50" cy="-104" r="2.2"/><circle cx="66" cy="-110" r="2.2"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(1300 330)">
+    <rect x="-4" y="-190" width="8" height="430" fill="#6b5b3e"/>
+    <circle cx="0" cy="-192" r="12" fill="#c9a227"/>
+    <path d="M0 -176 C -70 -196 -120 -150 -190 -174 L -190 40 C -120 64 -70 20 0 40 Z" fill="url(#flagRed)"/>
+    <g opacity=".92">
+      <path d="M0 -176 C -70 -196 -120 -150 -190 -174 L -190 40 C -120 64 -70 20 0 40 Z" fill="none" stroke="#e8dcc0" stroke-width="1.5"/>
+      <path d="M0 -158 C -70 -178 -120 -132 -190 -156 M0 -140 C -70 -160 -120 -114 -190 -138 M0 -122 C -70 -142 -120 -96 -190 -120 M0 -104 C -70 -124 -120 -78 -190 -102 M0 -86 C -70 -106 -120 -60 -190 -84 M0 -68 C -70 -88 -120 -42 -190 -66 M0 -50 C -70 -70 -120 -24 -190 -48 M0 -32 C -70 -52 -120 -6 -190 -30 M0 -14 C -70 -34 -120 12 -190 -12 M0 4 C -70 -16 -120 30 -190 6 M0 22 C -70 2 -120 48 -190 24" stroke="#e8dcc0" stroke-width="7" opacity=".55"/>
+      <path d="M0 -176 C -28 -186 -52 -166 -78 -172 L -78 -92 C -52 -86 -28 -106 0 -96 Z" fill="#23395f"/>
+      <g fill="#eef0f4">
+        <circle cx="-14" cy="-160" r="2.2"/><circle cx="-32" cy="-166" r="2.2"/><circle cx="-50" cy="-160" r="2.2"/><circle cx="-66" cy="-166" r="2.2"/>
+        <circle cx="-22" cy="-146" r="2.2"/><circle cx="-40" cy="-152" r="2.2"/><circle cx="-58" cy="-146" r="2.2"/>
+        <circle cx="-14" cy="-132" r="2.2"/><circle cx="-32" cy="-138" r="2.2"/><circle cx="-50" cy="-132" r="2.2"/><circle cx="-66" cy="-138" r="2.2"/>
+        <circle cx="-22" cy="-118" r="2.2"/><circle cx="-40" cy="-124" r="2.2"/><circle cx="-58" cy="-118" r="2.2"/>
+        <circle cx="-14" cy="-104" r="2.2"/><circle cx="-32" cy="-110" r="2.2"/><circle cx="-50" cy="-104" r="2.2"/><circle cx="-66" cy="-110" r="2.2"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- dais -->
+  <g>
+    <path d="M170 555 H1430 C1470 555 1490 580 1490 620 L1490 700 H110 C110 660 130 555 170 555 Z" fill="url(#wood)"/>
+    <path d="M150 610 H1450 C1478 610 1490 628 1490 650 L1490 690 H110 L110 650 C110 628 122 610 150 610 Z" fill="url(#woodTop)"/>
+    <path d="M110 690 H1490 V710 C1490 730 1470 742 1445 742 H155 C130 742 110 730 110 710 Z" fill="#2b1a0f"/>
+    <path d="M150 620 H1450" stroke="#c9a227" stroke-width="2" opacity=".25"/>
+    <g opacity=".8">
+      <rect x="250" y="642" width="150" height="26" rx="3" fill="#111820" stroke="#c9a227" stroke-width="1"/>
+      <text x="325" y="659" text-anchor="middle" font-family="Arial" font-size="10" letter-spacing="2" fill="#c9a227">CHAIRMAN</text>
+      <rect x="500" y="642" width="150" height="26" rx="3" fill="#111820" stroke="#8fa9ce" stroke-width="1"/>
+      <text x="575" y="659" text-anchor="middle" font-family="Arial" font-size="10" letter-spacing="1.5" fill="#8fa9ce">RANKING MEMBER</text>
+      <rect x="750" y="642" width="150" height="26" rx="3" fill="#111820" stroke="#8a8f96" stroke-width="1"/>
+      <text x="825" y="659" text-anchor="middle" font-family="Arial" font-size="10" letter-spacing="2" fill="#aab0b8">MEMBER</text>
+      <rect x="1000" y="642" width="150" height="26" rx="3" fill="#111820" stroke="#8a8f96" stroke-width="1"/>
+      <text x="1075" y="659" text-anchor="middle" font-family="Arial" font-size="10" letter-spacing="2" fill="#aab0b8">MEMBER</text>
+    </g>
+    <!-- mics -->
+    <g stroke="#20242a" fill="#2b3038">
+      <rect x="320" y="600" width="6" height="52"/><ellipse cx="323" cy="598" rx="10" ry="6"/><path d="M310 606 L336 606" stroke-width="4"/>
+      <rect x="800" y="598" width="6" height="54"/><ellipse cx="803" cy="596" rx="10" ry="6"/><path d="M790 604 L816 604" stroke-width="4"/>
+      <rect x="1250" y="600" width="6" height="52"/><ellipse cx="1253" cy="598" rx="10" ry="6"/><path d="M1240 606 L1266 606" stroke-width="4"/>
+    </g>
+    <!-- water glasses -->
+    <g opacity=".7">
+      <path d="M430 622 L438 646 L454 646 L462 622 Z" fill="#9ed8ff" opacity=".3" stroke="#cfeaff" stroke-width="1"/>
+      <path d="M1110 622 L1118 646 L1134 646 L1142 622 Z" fill="#9ed8ff" opacity=".3" stroke="#cfeaff" stroke-width="1"/>
+    </g>
+  </g>
+
+  <!-- witness table right -->
+  <g>
+    <path d="M1160 700 L1500 700 L1560 860 L1100 860 Z" fill="#2b1a0f" opacity=".9"/>
+    <path d="M1140 700 L1520 700 L1540 742 L1120 742 Z" fill="#6b4328"/>
+    <path d="M1120 742 L1540 742 L1540 760 L1120 760 Z" fill="#3a2314"/>
+    <g fill="#2b3038" stroke="#1a1e24">
+      <rect x="1270" y="666" width="6" height="44"/><ellipse cx="1273" cy="664" rx="9" ry="5"/>
+      <rect x="1370" y="666" width="6" height="44"/><ellipse cx="1373" cy="664" rx="9" ry="5"/>
+    </g>
+    <rect x="1290" y="716" width="136" height="24" rx="3" fill="#111820" stroke="#c9a227" stroke-width="1" opacity=".9"/>
+    <text x="1358" y="732" text-anchor="middle" font-family="Arial" font-size="10" letter-spacing="2" fill="#c9a227">WITNESS</text>
+  </g>
+
+  <!-- gallery / floor -->
+  <path d="M0 760 C 300 730 500 800 800 800 C 1100 800 1300 730 1600 760 V900 H0 Z" fill="url(#floor)"/>
+  <g opacity=".32" fill="#2a3442">
+    <rect x="80" y="790" width="90" height="60" rx="8"/><rect x="190" y="780" width="90" height="70" rx="8"/>
+    <rect x="1310" y="780" width="90" height="70" rx="8"/><rect x="1420" y="790" width="90" height="60" rx="8"/>
+  </g>
+  <g opacity=".22" fill="#10151d" stroke="#2a3442">
+    <circle cx="260" cy="770" r="28"/><rect x="232" y="798" width="56" height="70" rx="22"/>
+    <circle cx="1320" cy="770" r="28"/><rect x="1292" y="798" width="56" height="70" rx="22"/>
+    <circle cx="1140" cy="782" r="24"/><rect x="1116" y="806" width="48" height="60" rx="20"/>
+    <circle cx="440" cy="782" r="24"/><rect x="416" y="806" width="48" height="60" rx="20"/>
+  </g>
+
+  <!-- C-SPAN camera -->
+  <g transform="translate(120 600)" opacity=".85">
+    <rect x="0" y="0" width="64" height="38" rx="6" fill="#171b21" stroke="#343b45" stroke-width="2"/>
+    <circle cx="32" cy="19" r="12" fill="#0b0d10" stroke="#4b5563" stroke-width="2"/>
+    <circle cx="32" cy="19" r="5" fill="#2d3742"/>
+    <circle cx="58" cy="7" r="3" fill="#d8574a"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+    <path d="M28 38 L20 104 M36 38 L44 104 M16 104 H48" stroke="#2b3038" stroke-width="4"/>
+    <rect x="22" y="42" width="20" height="8" fill="#c9a227" opacity=".7"/>
+  </g>
+
+  <!-- light beams -->
+  <path d="M460 0 L 300 760 L 640 760 Z" fill="url(#lightBeam)"/>
+  <path d="M1140 0 L 980 760 L 1320 760 Z" fill="url(#lightBeam)"/>
+  <ellipse cx="800" cy="260" rx="700" ry="380" fill="url(#glow)"/>
+
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" fill="none" stroke="#000" stroke-width="16" opacity=".6"/>
+</svg>

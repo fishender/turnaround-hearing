@@ -1,0 +1,24 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9363, profile: '/tmp/chrome-fsc-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const errors = [];
+cdp.on('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
+cdp.on('Log.entryAdded', (p) => { if (p.entry?.level === 'error') errors.push(p.entry.text); });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+await click('[data-start-role="jensen"]');
+for (let i=0;i<50;i++){ const n=await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card').length`); if(n>=3) break; await sleep(1000); }
+await sleep(500);
+console.log('badge', await text('#ai-badge'));
+console.log('suggestions', await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card').length`), 'files', await text('#story-file-count'));
+console.log('transcript first 120', (await text('#story-transcript')).slice(0,120));
+await click('[data-story="files"]'); await sleep(500);
+console.log('prop files', await cdp.eval(`JSON.stringify([...document.querySelectorAll('.prop-card')].map(n=>n.dataset.file))`));
+console.log('folder counts', await cdp.eval(`JSON.stringify([...document.querySelectorAll('.prop-folder')].map(n=>n.textContent.trim()))`));
+await cdp.screenshot('/tmp/final-story-files.png');
+await click('.modal-close'); await sleep(300);
+await click('[data-story="log"]'); await sleep(400);
+console.log('log has opening', (await text('#modal-root')).includes('开场'));
+console.log('errors', JSON.stringify(errors));
+cdp.close(); process.exit(0);

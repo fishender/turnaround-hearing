@@ -1,0 +1,18 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9340, profile: '/tmp/chrome-modals-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const shot = async (name) => { await sleep(400); await cdp.screenshot(`/tmp/${name}.png`); console.log('shot', name); };
+await click('[data-open="profiles"]'); await sleep(600); await shot('m-profiles');
+await click('.dossier-person[data-dossier="cortez"]'); await sleep(400); await shot('m-profile-cortez');
+console.log('profile detail length', await cdp.eval(`document.querySelector('.dossier-detail').textContent.length`));
+await click('.modal-close'); await sleep(300);
+await click('[data-open="settings"]'); await sleep(500); await shot('m-settings');
+await click('#test-ai'); await sleep(1200); console.log('test result', await cdp.eval(`document.querySelector('#test-result')?.textContent`));
+await shot('m-settings-test');
+await click('.modal-close'); await sleep(300);
+await click('[data-open="sources"]'); await sleep(500); await shot('m-sources');
+await click('.modal-close'); await sleep(200);
+await click('[data-open="chat"]'); await sleep(600); await shot('m-chat');
+cdp.close(); process.exit(0);

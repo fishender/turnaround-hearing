@@ -1,0 +1,10 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const { port } = await launchChrome({ port: 9333 });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+await new Promise((r) => setTimeout(r, 800));
+const errors = await cdp.eval(`JSON.stringify(window.__errors || [])`);
+console.log('errors', errors);
+await cdp.screenshot('/tmp/title.png');
+console.log('shot saved');
+cdp.close();
+process.exit(0);

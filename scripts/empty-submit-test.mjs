@@ -1,0 +1,32 @@
+import fs from 'node:fs/promises';
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const token = (await fs.readFile('/tmp/th-access-token', 'utf8')).trim();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9390, profile: '/tmp/chrome-empty-submit' });
+const cdp = await openPage({ port, url: `http://127.0.0.1:4173/?token=${encodeURIComponent(token)}`, width: 1440, height: 900 });
+const errors = [];
+cdp.on('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
+cdp.on('Log.entryAdded', (p) => { if (p.entry?.level === 'error') errors.push(p.entry.text); });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const waitFor = async (fn, label, timeout = 60000) => {
+  const started = Date.now();
+  while (Date.now() - started < timeout) { if (await fn()) return; await sleep(400); }
+  throw new Error('timeout: ' + label);
+};
+await sleep(900);
+await click('#key-gate-start'); await sleep(400);
+await click('[data-start-role="jensen"]');
+await waitFor(async () => (await cdp.eval(`document.querySelectorAll('#advice-list .advice-card').length`)) >= 3, 'cards');
+console.log('before', await text('#story-mode-label'));
+console.log('advice portraits', await cdp.eval(`document.querySelectorAll('#advice-list .justice-portrait img').length`));
+console.log('photos loaded', await cdp.eval(`[...document.querySelectorAll('.portrait-photo')].map(i=>({src:i.getAttribute('src'),w:i.naturalWidth,h:i.naturalHeight,broken:i.classList.contains('is-broken')})).slice(0,8)`));
+await cdp.eval(`document.querySelector('#story-input').value=''`);
+await click('#story-send');
+await waitFor(async () => (await text('#speech-name')).includes('Warren'), 'canonical next');
+console.log('after', await text('#story-mode-label'));
+console.log('speech', await text('#speech-name'));
+console.log('player action', await cdp.eval(`[...document.querySelectorAll('#record-list .record-entry')].length`));
+await cdp.screenshot('/tmp/empty-submit.png');
+console.log('errors', JSON.stringify(errors));
+cdp.close(); await sleep(300); process.exit(0);

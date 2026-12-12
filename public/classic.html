@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0b0d" />
+  <title>逆转听证会 · TURNAROUND HEARING — The GPU Trial</title>
+  <meta name="description" content="一场逆转裁判式美国参议院听证会：黄仁勋、真实参议员、DeepSeek 实时生成的证词。选择你的角色，提出异议。" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="ambient" aria-hidden="true">
+      <div class="ambient-glow ambient-glow--a"></div>
+      <div class="ambient-glow ambient-glow--b"></div>
+      <div class="ambient-grid"></div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- ───────────────────────── TITLE ───────────────────────── -->
+    <section id="screen-title" class="screen is-active" aria-label="标题画面">
+      <div class="title-room" aria-hidden="true"></div>
+      <div class="title-vignette" aria-hidden="true"></div>
+      <div id="title-figure" class="title-figure" aria-hidden="true"></div>
+      <div class="title-scan" aria-hidden="true"></div>
+
+      <header class="title-top">
+        <div class="title-brand">
+          <span class="brand-mark">§</span>
+          <span class="brand-text">SENATE BANKING COMMITTEE<br /><em>HEARING SIMULATOR</em></span>
+        </div>
+        <div class="live-bug"><span class="live-dot"></span> LIVE <span class="live-time" id="live-clock">10:00:00</span></div>
+        <div class="title-case">S. HRG. 119-1203 <span>/</span> 2026.12.03 <span>/</span> HART 216</div>
+      </header>
+
+      <main class="title-main">
+        <div class="title-kicker"><span>政治讽刺 · AI 实时推演</span><span class="kicker-line"></span><span>逆转裁判式听证会</span></div>
+        <h1 class="logo">
+          <span class="logo-cn">逆转</span><span class="logo-cn logo-gold">听证会</span>
+          <span class="logo-stamp">OBJECTION!</span>
+        </h1>
+        <div class="logo-en">TURNAROUND HEARING</div>
+        <div class="logo-sub"><span>THE</span> GPU <span>TRIAL</span></div>
+        <p class="title-lead">
+          2026 年 12 月 3 日，华盛顿。NVIDIA 的 CEO 坐在参议院证人席上。<br />
+          个人丑闻、芯片走私、复职交易——三场风暴同时开庭。<br />
+          <strong>这一次，决定谁在说谎的，是你。</strong>
+        </p>
+        <div class="title-actions">
+          <button id="btn-start" class="btn btn-primary btn-lg" type="button">
+            <span class="btn-ico">▶</span><span>开始听证</span><span class="btn-sub">START</span>
+          </button>
+          <button class="btn btn-lg" type="button" data-open="profiles"><span>人物档案</span><span class="btn-sub">DOSSIER</span></button>
+          <button class="btn btn-lg" type="button" data-open="chat"><span>自由对谈</span><span class="btn-sub">CHAT</span></button>
+          <button class="btn btn-lg btn-ghost" type="button" data-open="settings"><span>设置</span><span class="btn-sub">CONFIG</span></button>
+        </div>
+        <div class="title-meta">
+          <span><b>16</b> 位真实人物</span>
+          <span><b>3</b> 幕证词</span>
+          <span><b>24</b> 份证物</span>
+          <span id="ai-badge" class="ai-badge"><i></i> AI 导演 · 未连接</span>
+          <a class="link-btn" href="index.html">← 叙事模式</a>
+        </div>
+        <p class="title-disclaimer">
+          政治讽刺同人游戏。基于公开报道的戏剧化演绎，不代表真实人物完整立场，不构成犯罪指控。
+          <button class="link-btn" type="button" data-open="sources">资料来源 / 免责声明</button>
+        </p>
+      </main>
+
+      <div class="objection-stamp" aria-hidden="true">异议<br /><small>あり！</small></div>
+
+      <footer class="ticker">
+        <div class="ticker-label">C-SPAN 3</div>
+        <div class="ticker-track">
+          <div class="ticker-content">
+            <span>SENATE BANKING COMMITTEE — HEARING ON NVIDIA, EXPORT CONTROLS AND NATIONAL SECURITY</span>
+            <span>●</span><span>WITNESS: JENSEN HUANG, PRESIDENT &amp; CEO, NVIDIA</span>
+            <span>●</span><span>“REGRETFULLY, I DO BELIEVE THAT COMPUTERS ARE BEING SMUGGLED WITH OUR CHIPS.”</span>
+            <span>●</span><span>138 × “I DO NOT RECALL”</span>
+            <span>●</span><span>THE BOARD REVERSED IN SIX DAYS</span>
+          </div>
+        </div>
+        <div class="ticker-time" id="ticker-time">10:00 AM EST</div>
+      </footer>
+    </section>
+
+    <!-- ───────────────────────── MODE SELECT ───────────────────────── -->
+    <section id="screen-mode" class="screen" aria-label="选择角色">
+      <header class="sub-header">
+        <button class="icon-btn back-btn" type="button" data-back="title" aria-label="返回">←</button>
+        <div class="sub-title"><span class="step">01</span><div><b>选择你的席位</b><small>CHOOSE YOUR SIDE</small></div></div>
+        <div class="sub-header-right"><span class="mini-case">S. HRG. 119-1203</span></div>
+      </header>
+      <main class="mode-main">
+        <div class="mode-intro">
+          <div class="eyebrow">THE HEARING ROOM · HART 216</div>
+          <h2>同一场听证会。<br /><span class="gold">两种真相。</span></h2>
+          <p>你可以坐在质询席上，用五分钟问出破绽；也可以坐在证人席上，用一件皮夹克和满屋子的证物，为自己杀出一条血路。</p>
+        </div>
+        <div class="mode-grid">
+          <button class="mode-card mode-card--senator" type="button" data-mode="senator">
+            <div class="mode-card-bg"></div>
+            <div class="mode-card-top"><span class="mode-num">A</span><span class="mode-tag">QUESTIONER</span></div>
+            <div class="mode-card-portrait" id="mode-portrait-senator"></div>
+            <div class="mode-card-body">
+              <h3>参议员</h3>
+              <div class="mode-en">THE QUESTIONER</div>
+              <p>“你有五分钟，和一个只会说‘我不记得’的证人。”</p>
+              <ul>
+                <li>选择 8 位真实参议员之一</li>
+                <li>追问证词，找出矛盾</li>
+                <li>用证物击穿 NVIDIA 的防线</li>
+              </ul>
+              <span class="mode-cta">进入质询席 <i>→</i></span>
+            </div>
+          </button>
+          <button class="mode-card mode-card--jensen" type="button" data-mode="jensen">
+            <div class="mode-card-bg"></div>
+            <div class="mode-card-top"><span class="mode-num">B</span><span class="mode-tag">WITNESS</span></div>
+            <div class="mode-card-portrait" id="mode-portrait-jensen"></div>
+            <div class="mode-card-body">
+              <h3>黄仁勋</h3>
+              <div class="mode-en">THE WITNESS</div>
+              <p>“你没有律师，只有一件皮夹克和满屋子的证物。”</p>
+              <ul>
+                <li>面对三位参议员的车轮战</li>
+                <li>把“有罪叙事”拆成“合理怀疑”</li>
+                <li>证明你没有用国家安全做交易</li>
+              </ul>
+              <span class="mode-cta">坐上证人席 <i>→</i></span>
+            </div>
+          </button>
+        </div>
+        <div class="mode-config">
+          <div class="config-block">
+            <div class="config-label">难度 <small>DIFFICULTY</small></div>
+            <div class="pill-row" id="difficulty-pills">
+              <button class="pill is-active" type="button" data-difficulty="rehearsal">排练室</button>
+              <button class="pill" type="button" data-difficulty="live">全国直播</button>
+              <button class="pill" type="button" data-difficulty="historic">历史级</button>
+            </div>
+            <div class="config-desc" id="difficulty-desc">6 点信誉，提示免费。适合先把剧情看一遍。</div>
+          </div>
+          <div class="config-block config-block--ai">
+            <div class="config-label">AI 导演 <small>DEEPSEEK</small></div>
+            <div class="ai-status-row">
+              <span id="mode-ai-badge" class="ai-badge"><i></i> 未连接 · 使用预写剧本</span>
+              <button class="link-btn" type="button" data-open="settings">连接 API Key →</button>
+            </div>
+            <div class="config-desc">连接后，每一幕证词、追问反应和结局头条都会实时生成。断开时使用同一套人工剧本，仍可完整通关。</div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ───────────────────────── SENATOR SELECT ───────────────────────── -->
+    <section id="screen-senator" class="screen" aria-label="选择参议员">
+      <header class="sub-header">
+        <button class="icon-btn back-btn" type="button" data-back="mode" aria-label="返回">←</button>
+        <div class="sub-title"><span class="step">02</span><div><b>选择你的参议员</b><small>PICK YOUR QUESTIONER</small></div></div>
+        <div class="sub-header-right"><span class="mini-case">8 PLAYABLE · 16 IN CAST</span></div>
+      </header>
+      <main class="select-main">
+        <div id="senator-grid" class="senator-grid"></div>
+        <aside class="senator-preview" id="senator-preview"></aside>
+      </main>
+      <footer class="select-footer">
+        <div class="select-footer-left">
+          <span class="mini-label">DIFFICULTY</span>
+          <strong id="select-difficulty-label">排练室 · 6 点信誉</strong>
+        </div>
+        <div class="select-footer-right">
+          <button class="btn btn-ghost" type="button" data-back="mode">重新选择模式</button>
+          <button id="btn-start-senator" class="btn btn-primary" type="button"><span>进入听证室</span><span class="btn-sub">OBJECTION!</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ───────────────────────── BRIEFING ───────────────────────── -->
+    <section id="screen-brief" class="screen" aria-label="案件简报">
+      <header class="sub-header">
+        <button class="icon-btn back-btn" type="button" id="brief-back" aria-label="返回">←</button>
+        <div class="sub-title"><span class="step">03</span><div><b>案件简报</b><small>THE CASE FILE</small></div></div>
+        <div class="sub-header-right"><span class="live-bug live-bug--small"><span class="live-dot"></span> LIVE</span></div>
+      </header>
+      <main class="brief-main">
+        <article class="brief-paper">
+          <div class="paper-stamp">CONFIDENTIAL<br /><small>S. HRG. 119-1203</small></div>
+          <div class="brief-masthead">
+            <div class="masthead-left">THE WASHINGTON LEDGER</div>
+            <div class="masthead-right">WASHINGTON, D.C. · THURSDAY, DECEMBER 3, 2026</div>
+          </div>
+          <h2 class="brief-headline" id="brief-headline">“I DON’T RECALL.”</h2>
+          <div class="brief-deck" id="brief-deck">NVIDIA CEO faces a bipartisan grilling over China, a spy scandal, and the six days that brought him back.</div>
+          <div class="brief-byline">BY THE LEDGER'S CONGRESSIONAL BUREAU · 10:00 AM EST · HART SENATE OFFICE BUILDING</div>
+          <div class="brief-columns">
+            <div class="brief-col">
+              <p class="dropcap" id="brief-lede">黄仁勋走进 Hart 216 时，闪光灯几乎没有停过。三个星期前，他因一段与 Alice Huang 的关系辞去 NVIDIA CEO；六天前，董事会说“不打算让他回来”；一天后，特朗普发了一条帖子；又过了一天，他回来了。</p>
+              <p>今天，参议院银行委员会要问的不是他的婚姻，而是一个更大的问题：一家掌握美国 AI 命脉的公司，是否把国家安全交给了运气。</p>
+              <div class="brief-pullquote">“Regretfully, I do believe that computers are being smuggled with our chips in it.”<small>— Jensen Huang, opening testimony</small></div>
+              <p>委员会主席 Tim Scott 承诺两党合作；首席民主党成员 Elizabeth Warren 带来了图表；John Kennedy 带来了笑话；Jim Banks 带来了愤怒。证人带来了皮夹克。</p>
+            </div>
+            <div class="brief-col">
+              <h4>WHAT’S ON THE TABLE</h4>
+              <ul class="brief-list">
+                <li><b>THE DEVICES</b><span>公开说“从未无人监督”，闭门记录却说不是。</span></li>
+                <li><b>THE SINGAPORE LEDGER</b><span>22% 的收入开票到一个算力需求远低于此的地方。</span></li>
+                <li><b>THE SIX DAYS</b><span>董事会 11/17 说不，11/23 说是。</span></li>
+                <li><b>THE 138 TIMES</b><span>近 12 小时，138 次“I do not recall”、122 次“I don’t know”。</span></li>
+              </ul>
+              <div class="brief-mission">
+                <div class="mission-label">YOUR MISSION</div>
+                <p id="brief-mission-text">你是参议员。找到证词中的矛盾，出示证物，击穿证人的防线。你有 5 点质询威信。</p>
+              </div>
+              <div class="brief-source">BASED ON PUBLIC REPORTING · ABC NEWS · AP · NPR · FT · CBC · HOUSE FOREIGN AFFAIRS</div>
+            </div>
+          </div>
+        </article>
+        <aside class="brief-side">
+          <div class="side-card" id="brief-player-card"></div>
+          <div class="side-card">
+            <div class="side-label">控制台 <small>CONTROLS</small></div>
+            <div class="key-list">
+              <div><kbd>1</kbd>–<kbd>4</kbd><span>选择证词</span></div>
+              <div><kbd>Q</kbd><span>追问</span></div>
+              <div><kbd>E</kbd><span>出示证物</span></div>
+              <div><kbd>R</kbd><span>法庭记录</span></div>
+              <div><kbd>H</kbd><span>提示</span></div>
+            </div>
+          </div>
+          <div class="side-card side-card--ai">
+            <div class="side-label">AI 导演 <small>DEEPSEEK</small></div>
+            <div id="brief-ai-status" class="ai-badge"><i></i> 未连接 · 预写剧本</div>
+            <p>连接 API Key 后，本幕证词会由 DeepSeek 按人物性格实时重写。断线时自动回退，不会卡关。</p>
+          </div>
+          <button id="btn-enter-hearing" class="btn btn-primary btn-wide" type="button"><span>开庭</span><span class="btn-sub">ENTER THE HEARING</span></button>
+          <button class="btn btn-ghost btn-wide" type="button" data-open="profiles">查看人物档案</button>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ───────────────────────── GAME ───────────────────────── -->
+    <section id="screen-game" class="screen" aria-label="听证会">
+      <header class="hud">
+        <div class="hud-left">
+          <div class="hud-case">S. HRG. 119-1203</div>
+          <div class="hud-act"><span id="hud-act-num">ACT 1</span><b id="hud-act-title">记忆障碍</b><small id="hud-act-en">THE MEMORY DEFENSE</small></div>
+        </div>
+        <div class="hud-center">
+          <div class="hud-live"><span class="live-dot"></span> LIVE</div>
+          <div class="hud-timer" id="hud-timer">05:00</div>
+        </div>
+        <div class="hud-right">
+          <div class="meter meter--player">
+            <div class="meter-label"><span id="hud-player-label">质询威信</span><b id="hud-player-val">5 / 5</b></div>
+            <div class="meter-pips" id="hud-player-pips"></div>
+          </div>
+          <div class="meter meter--opponent">
+            <div class="meter-label"><span id="hud-opponent-label">证人防线</span><b id="hud-opponent-val">3 / 3</b></div>
+            <div class="meter-pips" id="hud-opponent-pips"></div>
+          </div>
+          <div class="hud-tools">
+            <button class="hud-btn" type="button" data-open="record" title="法庭记录 (R)"><span>证物</span><kbd>R</kbd></button>
+            <button class="hud-btn" type="button" data-open="profiles" title="人物档案"><span>人物</span></button>
+            <button class="hud-btn" type="button" data-open="settings" title="设置"><span>设置</span></button>
+          </div>
+        </div>
+      </header>
+
+      <main id="stage" class="stage">
+        <div class="stage-bg" aria-hidden="true"></div>
+        <div class="stage-light stage-light--left" aria-hidden="true"></div>
+        <div class="stage-light stage-light--right" aria-hidden="true"></div>
+        <div class="stage-camera" aria-hidden="true"><span class="rec-dot"></span> CAM 2 · SENATE TV</div>
+        <div class="stage-seal" aria-hidden="true"><span>UNITED STATES SENATE</span><b>BANKING</b></div>
+
+        <div id="actor-committee" class="stage-actor actor-committee"></div>
+        <div id="actor-witness" class="stage-actor actor-witness"></div>
+        <div class="stage-desk" aria-hidden="true">
+          <div class="desk-top"></div>
+          <div class="desk-front"><span>COMMITTEE ON BANKING, HOUSING, AND URBAN AFFAIRS</span></div>
+          <div class="desk-mic desk-mic--a"></div>
+          <div class="desk-mic desk-mic--b"></div>
+        </div>
+
+        <div class="stage-lowerthird" id="stage-lowerthird">
+          <span class="lt-live"><i></i> LIVE</span>
+          <b id="lt-name">SENATE BANKING COMMITTEE</b>
+          <small id="lt-role">HEARING ON NVIDIA &amp; NATIONAL SECURITY</small>
+        </div>
+
+        <div id="thinking" class="thinking" hidden>
+          <div class="thinking-dots"><i></i><i></i><i></i></div>
+          <span>AI 导演正在整理证词…</span>
+          <button type="button" class="link-btn" id="btn-skip-ai">使用预写证词</button>
+        </div>
+
+        <div id="stage-banner" class="stage-banner" hidden></div>
+
+        <div id="testimony-panel" class="testimony-panel" hidden>
+          <div class="testimony-head">
+            <div class="testimony-title"><span class="testimony-kicker">TESTIMONY</span><b id="testimony-witness">黄仁勋</b><small id="testimony-sub">证词 · 交叉质询</small></div>
+            <div class="testimony-badge" id="testimony-badge">4 STATEMENTS</div>
+          </div>
+          <div class="testimony-list" id="testimony-list"></div>
+          <div class="testimony-foot">
+            <div class="testimony-tip">点击证词阅读 · 追问可获得线索 · 真正的矛盾需要证物</div>
+            <div class="testimony-actions">
+              <button id="btn-record" class="btn btn-mini" type="button"><span>记录</span><kbd>R</kbd></button>
+              <button id="btn-hint" class="btn btn-mini" type="button"><span>提示</span><kbd>H</kbd></button>
+              <button id="btn-press" class="btn btn-press" type="button"><span>追问</span><kbd>Q</kbd></button>
+              <button id="btn-present" class="btn btn-present" type="button"><span>出示证物</span><kbd>E</kbd></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="final-strike" class="final-strike" hidden>
+          <div class="final-kicker">FINAL STRIKE · 最后的一击</div>
+          <h3 id="final-question">你选择哪份证物？</h3>
+          <div id="final-options" class="final-options"></div>
+        </div>
+      </main>
+
+      <section id="dialogue" class="dialogue" aria-live="polite">
+        <div class="dialogue-nameplate" id="dialogue-name">
+          <span class="nameplate-party" id="dialogue-party">W</span>
+          <b id="dialogue-name-text">黄仁勋</b>
+          <small id="dialogue-role-text">NVIDIA CEO / 证人</small>
+        </div>
+        <div class="dialogue-body">
+          <div id="dialogue-text" class="dialogue-text"></div>
+          <div id="dialogue-actions" class="dialogue-actions"></div>
+        </div>
+        <button id="dialogue-next" class="dialogue-next" type="button" aria-label="继续">▼</button>
+        <div class="dialogue-progress" id="dialogue-progress"></div>
+      </section>
+
+      <div id="actionbar" class="actionbar">
+        <button id="act-press" class="action-btn" type="button"><span class="action-ico">?</span><span>追问</span><kbd>Q</kbd></button>
+        <button id="act-present" class="action-btn action-btn--present" type="button"><span class="action-ico">!</span><span>出示证物</span><kbd>E</kbd></button>
+        <button class="action-btn" type="button" data-open="record"><span class="action-ico">▤</span><span>法庭记录</span><kbd>R</kbd></button>
+        <button id="act-hint" class="action-btn action-btn--hint" type="button"><span class="action-ico">?</span><span>提示</span><kbd>H</kbd></button>
+        <button class="action-btn action-btn--ghost" type="button" data-open="settings"><span class="action-ico">⚙</span><span>设置</span></button>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── VERDICT ───────────────────────── -->
+    <section id="screen-verdict" class="screen" aria-label="结局">
+      <div class="verdict-bg" aria-hidden="true"></div>
+      <header class="verdict-top">
+        <div class="verdict-live"><span class="live-dot"></span> THE HEARING IS ADJOURNED</div>
+        <div class="verdict-case">S. HRG. 119-1203 / 2026.12.03</div>
+      </header>
+      <main class="verdict-main">
+        <div class="verdict-paper" id="verdict-paper">
+          <div class="verdict-masthead">THE COMPUTE TRIAL</div>
+          <div class="verdict-date">WASHINGTON, D.C. · DECEMBER 3, 2026 · FINAL EDITION</div>
+          <div class="rank-stamp" id="rank-stamp">S</div>
+          <h2 id="verdict-headline">HEADLINE</h2>
+          <p id="verdict-body">BODY</p>
+          <div class="verdict-rule"></div>
+          <div class="verdict-stats" id="verdict-stats"></div>
+          <div class="verdict-quotes" id="verdict-quotes"></div>
+        </div>
+        <aside class="verdict-side">
+          <div class="verdict-side-label">THE AFTERMATH</div>
+          <div id="verdict-ai-line" class="verdict-ai-line"></div>
+          <button class="btn btn-primary btn-wide" type="button" id="btn-replay"><span>再玩一次</span><span class="btn-sub">REPLAY</span></button>
+          <button class="btn btn-wide" type="button" data-open="profiles">人物档案</button>
+          <button class="btn btn-wide" type="button" data-open="chat">自由对谈</button>
+          <button class="btn btn-ghost btn-wide" type="button" data-back="title">回到标题</button>
+          <p class="verdict-disclaimer">本结局为虚构推演，不代表任何真实法律结论。</p>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ───────────────────────── FREE CHAT ───────────────────────── -->
+    <section id="screen-chat" class="screen" aria-label="自由对谈">
+      <header class="sub-header">
+        <button class="icon-btn back-btn" type="button" data-back="title" aria-label="返回">←</button>
+        <div class="sub-title"><span class="step">CHAT</span><div><b>听证会休息室</b><small>OFF THE RECORD</small></div></div>
+        <div class="sub-header-right"><span class="live-bug live-bug--small"><span class="live-dot"></span> OFF RECORD</span></div>
+      </header>
+      <main class="chat-main">
+        <aside class="chat-list" id="chat-list"></aside>
+        <section class="chat-window">
+          <header class="chat-head" id="chat-head"></header>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-suggestions" id="chat-suggestions"></div>
+          <form class="chat-form" id="chat-form">
+            <input id="chat-input" type="text" maxlength="400" placeholder="在记录之外，问一个不会上新闻的问题…" autocomplete="off" />
+            <button class="btn btn-primary" type="submit" id="chat-send">发送</button>
+          </form>
+          <div class="chat-note">AI 角色扮演 · 基于公开报道的虚构对谈 · 不是真实人物发言</div>
+        </section>
+      </main>
+    </section>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <div id="fx" class="fx" aria-hidden="true">
+      <div class="fx-flash"></div>
+      <div class="fx-damage"></div>
+      <div class="fx-objection" id="fx-objection">
+        <div class="objection-lines"></div>
+        <div class="objection-text">OBJECTION!</div>
+        <div class="objection-sub">异议あり！</div>
+      </div>
+      <div class="fx-sustained" id="fx-sustained">
+        <div class="sustained-text">SUSTAINED.</div>
+        <div class="sustained-sub">异议却下。</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

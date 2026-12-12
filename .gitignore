@@ -1,0 +1,21 @@
+node_modules/
+.env
+*.log
+research/*.html
+research/*.txt
+research/*.pdf
+.screenshots/
+
+
+# Local runtime artifacts, audit logs and test screenshots.
+logs/
+screenshots/
+research/
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

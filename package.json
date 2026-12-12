@@ -1,0 +1,23 @@
+{
+  "name": "turnaround-hearing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "逆转听证会 / TURNAROUND HEARING — an Ace Attorney-style satirical congressional hearing game powered by DeepSeek.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fishender/turnaround-hearing.git"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "mock": "node scripts/mock-deepseek.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "chrome:clean": "node scripts/cleanup-chrome.mjs",
+    "chrome:check": "node scripts/check-chrome.mjs",
+    "chrome:lifecycle": "node scripts/chrome-lifecycle-test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

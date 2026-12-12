@@ -1,0 +1,16 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
+const { port } = await launchChrome({ port: 9364, profile: '/tmp/chrome-free-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel)=>cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel)=>cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const wait = async ()=>{ for(let i=0;i<55;i++){ const n=await cdp.eval(`document.querySelectorAll('#story-suggestions .justice-card').length`); if(n>=3) return n; await sleep(1000);} return 0; };
+await click('[data-start-role="jensen"]'); await wait(); await sleep(300);
+await cdp.eval(`document.querySelector('#story-input').value='我拒绝回答，要求先把闭门记录的原文完整读进记录。'; document.querySelector('#story-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));`);
+await sleep(500);
+console.log('player entry', await cdp.eval(`document.querySelector('.story-player-action:last-of-type')?.textContent`));
+await wait(); await sleep(500);
+console.log('fidelity', await text('#story-fidelity'), 'turns', await text('#story-turn-count'), 'beat', await text('#story-beat-title'));
+console.log('transcript has action', (await text('#story-transcript')).includes('我拒绝回答'));
+await cdp.screenshot('/tmp/freeform.png');
+cdp.close(); process.exit(0);

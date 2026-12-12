@@ -1,0 +1,17 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9346, profile: '/tmp/chrome-mmod-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 390, height: 844 });
+await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true, screenWidth: 390, screenHeight: 844 });
+await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+await cdp.send('Page.reload'); await sleep(900);
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const shot = async (name) => { await sleep(400); await cdp.screenshot(`/tmp/${name}.png`); console.log('shot', name); };
+await click('[data-open="profiles"]'); await sleep(500); await shot('mob-profiles');
+await click('.modal-close'); await sleep(200);
+await click('[data-open="settings"]'); await sleep(400); await shot('mob-settings');
+await click('.modal-close'); await sleep(200);
+await click('[data-open="chat"]'); await sleep(500); await shot('mob-chat');
+await cdp.eval(`document.querySelector('#chat-input').value='你后悔吗？'; document.querySelector('#chat-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));`);
+await sleep(1200); await shot('mob-chat-msg');
+cdp.close(); process.exit(0);

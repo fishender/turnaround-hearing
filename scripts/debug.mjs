@@ -1,0 +1,18 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9335, profile: '/tmp/chrome-debug-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+cdp.on('Runtime.exceptionThrown', (p) => console.log('EXC', p.exceptionDetails?.text, p.exceptionDetails?.exception?.description?.slice(0, 500)));
+cdp.on('Runtime.consoleAPICalled', (p) => console.log('CONSOLE', p.type, p.args?.map(a=>a.value||a.description).join(' ').slice(0,300)));
+cdp.on('Log.entryAdded', (p) => console.log('LOG', p.entry?.level, p.entry?.text?.slice(0,300)));
+await cdp.send('Log.enable');
+await cdp.eval(`window.__errs=[]; window.addEventListener('error',e=>window.__errs.push(String(e.message)+' @ '+e.filename+':'+e.lineno)); window.addEventListener('unhandledrejection',e=>window.__errs.push('REJ '+String(e.reason&&e.reason.stack||e.reason)));`);
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+console.log('start', await click('#btn-start')); await sleep(400);
+console.log('mode', await click('[data-mode="senator"]')); await sleep(400);
+console.log('startSen', await click('#btn-start-senator')); await sleep(500);
+console.log('enter', await click('#btn-enter-hearing')); await sleep(1600);
+console.log('errs', await cdp.eval('JSON.stringify(window.__errs||[])'));
+console.log('dialogue', await cdp.eval(`JSON.stringify({text:document.querySelector('#dialogue-text').textContent, nextHidden:document.querySelector('#dialogue-next').hidden, name:document.querySelector('#dialogue-name-text').textContent, panel:document.querySelector('#testimony-panel').hidden, active:[...document.querySelectorAll('.stage-actor')].map(n=>n.className)})`));
+await cdp.screenshot('/tmp/debug-game.png');
+cdp.close(); process.exit(0);

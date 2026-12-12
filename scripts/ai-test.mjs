@@ -1,0 +1,33 @@
+import { launchChrome, openPage } from './cdp-lib.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { port } = await launchChrome({ port: 9339, profile: '/tmp/chrome-ai-th' });
+const cdp = await openPage({ port, url: 'http://127.0.0.1:4173/', width: 1440, height: 900 });
+const click = (sel) => cdp.eval(`(()=>{const n=document.querySelector(${JSON.stringify(sel)}); if(!n) return 'missing'; n.click(); return 'ok';})()`);
+const text = (sel) => cdp.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
+const advance = async (n=24) => { for (let i=0;i<n;i++){ await click('#dialogue-next'); await sleep(150); } };
+console.log('ai badge', await text('#ai-badge'));
+await click('#btn-start'); await sleep(250);
+await click('[data-mode="senator"]'); await sleep(250);
+await click('#btn-start-senator'); await sleep(350);
+await click('#btn-enter-hearing'); await sleep(1000);
+await advance(20); await sleep(1200);
+console.log('tone', await text('.statement .statement-tone'));
+console.log('toast', await text('#toast-root'));
+await cdp.screenshot('/tmp/ai-cross.png');
+// final verdict via direct state? play through quickly
+const present = async (id) => { await click('#act-present'); await sleep(250); await click(`[data-evidence="${id}"]`); await sleep(150); await click('#btn-present-now'); await sleep(700); };
+await present('DEVICES'); await advance(30); await sleep(1200);
+await present('SINGAPORE_REVENUE'); await advance(30); await sleep(1200);
+await present('BOARD_REVERSAL'); await advance(30); await sleep(1200);
+await click('[data-final="GENERAL_COUNSEL"]'); await sleep(500); await advance(16); await sleep(1800);
+console.log('verdict headline', await text('#verdict-headline'));
+console.log('verdict ai line', await text('#verdict-ai-line'));
+await cdp.screenshot('/tmp/ai-verdict.png');
+// chat
+await click('[data-open="chat"]'); await sleep(700);
+console.log('chat head', await text('#chat-head'));
+await cdp.eval(`document.querySelector('#chat-input').value='你后悔吗？'; document.querySelector('#chat-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));`);
+await sleep(1800);
+console.log('chat last', await text('#chat-messages'));
+await cdp.screenshot('/tmp/ai-chat.png');
+cdp.close(); process.exit(0);

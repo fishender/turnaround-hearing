@@ -6,6 +6,8 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing)
 
+**License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
+
 一个 **叙事优先**、由 DeepSeek 实时驱动的《逆转裁判》式美国参议院听证会游戏。
 
 - 故事背景、真实录音摘要、账本、推文、董事会声明——全部藏在可翻阅的 **卷宗道具** 里，主画面只给你娓娓道来的文字和角色对白。

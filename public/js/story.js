@@ -7,6 +7,7 @@ import { HEARINGS, DEFAULT_HEARING, getHearing } from './hearings.js';
 import { EVIDENCE_DETAIL_EN, EVIDENCE_SUMMARY_EN } from './evidence-en.js';
 import { CHARACTER_ANALYSIS_EN } from './cast-en.js';
 import { lawyerOptions, innerOptions, kindLabel, makeLawyerBranch, makeInnerBranch } from './demo-branches.js';
+import { RECORDS, recordsFor, recordKindLabel, HEARING_RECORD_NOTE, FULL_RECORD_LINKS } from './record-ledger.js';
 import { renderPortrait } from './portraits.js';
 import { audio } from './audio.js';
 import * as ui from './ui.js';
@@ -1320,6 +1321,12 @@ function renderScene() {
     statement.hidden = !S.pack.meta?.quote;
     statement.textContent = S.lang === 'en' ? 'Written statement' : '书面声明';
   }
+  const recordBtn = qs('#scene-record');
+  if (recordBtn) {
+    const scene = S.scenes[S.sceneIndex];
+    recordBtn.hidden = !recordsFor(S.hearingId, scene?.id).length;
+    recordBtn.textContent = S.lang === 'en' ? 'Public record' : '公开记录';
+  }
   const text = S.narration.slice(-2).join(' ').trim() || currentBeat().scene || '';
   node.textContent = text.length > 320 ? text.slice(0, 318) + '…' : text;
 }
@@ -1787,6 +1794,40 @@ async function openSettings(forceKey = false) {
   });
 }
 
+function openPublicRecord() {
+  const en = S.lang === 'en';
+  const scene = S.scenes[S.sceneIndex];
+  const records = recordsFor(S.hearingId, scene?.id);
+  const note = HEARING_RECORD_NOTE[S.hearingId] || HEARING_RECORD_NOTE['1204'];
+  const full = FULL_RECORD_LINKS[S.hearingId];
+  const body = `
+    <div class="record-scene-head">
+      <div><b>${en ? 'PUBLIC RECORD' : '公开记录'}</b><span>${esc(scene?.id || '—')} · ${en ? 'verified anchors' : '已核对锚点'} ${records.length}</span></div>
+      <span class="tag tag--gold">${records.length} SOURCES</span>
+    </div>
+    <div class="record-scene-note">${esc(en ? note.en : note.zh)}</div>
+    <div class="public-record-list">
+      ${records.length ? records.map((r) => `
+        <article class="public-record-item is-${esc(r.kind)}">
+          <div class="pr-head"><span class="pr-kind">${esc(recordKindLabel(r.kind, S.lang))}</span><span class="pr-date">${esc(r.date)}</span></div>
+          <blockquote>${esc(en ? r.en : r.zh)}</blockquote>
+          <div class="pr-venue">${esc(en ? r.venueEn : r.venueZh)}</div>
+          <div class="pr-source">${esc(r.source)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">${en ? 'Open source' : '打开来源'} ↗</a></div>
+          <p class="pr-note">${esc(en ? r.noteEn : r.noteZh)}</p>
+        </article>`).join('') : `<div class="prop-empty">${en ? 'No public-record anchor for this scene yet.' : '这一幕还没有登记公开记录锚点。'}</div>`}
+    </div>
+    <div class="record-recon">${en
+      ? 'Everything not listed above is dramatization. Chinese quotations are in-game translations; the English source text controls. The December 10 in-room Q&A has no public transcript.'
+      : '未列出的对话均为戏剧化演绎。中文引文为游戏内翻译，英文原句为准。12/10 闭门问答没有公开 transcript。'}${full ? ` <a href="${esc(full.url)}" target="_blank" rel="noopener">${esc(en ? full.labelEn : full.labelZh)} ↗</a>` : ''}</div>`;
+  ui.openModal({
+    title: en ? 'Public record behind this scene' : '本幕公开记录',
+    subtitle: 'PUBLIC RECORD LEDGER · NOT A TRANSCRIPT',
+    body,
+    className: 'modal--narrow',
+    onMount(modal) { modal.style.width = 'min(880px, 100%)'; }
+  });
+}
+
 function openOpeningStatement() {
   const q = S.pack.meta?.quote;
   if (!q?.text) return;
@@ -1863,11 +1904,15 @@ function openDossier() {
       : '真实姓名与公开身份；人物分析基于公开形象、委员会角色与 2026-12-03 听证会报道。台词为游戏化虚构。完整提示词见 PERSONAS.md。'}</div>
     <div class="dossier-section-label">${en ? 'THE CAST' : '参议员与证人 / THE CAST'}</div>
     <div class="story-dossier-grid">
-      ${chars.map((c) => `<div class="story-dossier-card">
+      ${chars.map((c) => {
+        const anchor = RECORDS.find((r) => r.speaker === c.id && (r.kind === 'quote' || r.kind === 'aftermath'));
+        return `<div class="story-dossier-card">
         <div class="portrait portrait--${c.party}">${renderPortrait(c, { expression: 'neutral' })}</div>
         <b>${esc(en ? (c.en || c.name) : c.name)}</b><span>${c.party === 'W' ? (en ? 'Witness' : '证人') : esc(c.state)} · ${esc(partyLabelFor(c.party))}</span>
         <em>${esc((en ? (CHARACTER_ANALYSIS_EN[c.id] || c.roleEn || c.analysis) : c.analysis || '').slice(0, 150))}…</em>
-      </div>`).join('')}
+        ${anchor ? `<div class="dossier-anchor"><span>${en ? 'PUBLIC RECORD' : '公开记录'} · ${esc(anchor.date)}</span>“${esc((en ? anchor.en : anchor.zh).slice(0, 130))}…”</div>` : (c.quote ? `<div class="dossier-anchor"><span>${en ? 'PUBLIC PROFILE' : '公开人物资料'}</span>“${esc(c.quote.slice(0, 130))}…”</div>` : '')}
+      </div>`;
+      }).join('')}
     </div>
     <div class="dossier-section-label">${en ? 'DEFENSE COUNSEL (REAL PEOPLE, ROLE-PLAY)' : '辩护律师顾问席 / DEFENSE COUNSEL（真实人物，角色扮演）'}</div>
     <div class="story-dossier-grid">
@@ -2012,7 +2057,10 @@ function showEnding(ending) {
   const lastDialogue = [...S.transcript].reverse()
     .flatMap((t) => t.blocks || [])
     .find((b) => b.type === 'dialogue');
-  qs('#ending-quote').textContent = lastDialogue ? `${speakerName(lastDialogue.speaker)}：${lastDialogue.text}` : STORY.subtitle;
+  const endingQuote = e.quote || lastDialogue;
+  qs('#ending-quote').textContent = endingQuote
+    ? `${speakerName(endingQuote.speaker)}：${endingQuote.text}`
+    : STORY.subtitle;
   const st = t('endingStats');
   const endStats = [
     [`${Math.round(S.state.fidelity)}%`, st.fidelity],
@@ -2223,6 +2271,7 @@ function bind() {
       if (kind === 'files') openFiles();
       else if (kind === 'record') openRecord();
       else if (kind === 'statement') openOpeningStatement();
+      else if (kind === 'public-record') openPublicRecord();
       else if (kind === 'log') openLog();
       else if (kind === 'settings') openSettings();
       else if (kind === 'dossier') openDossier();

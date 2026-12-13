@@ -12,6 +12,24 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.5.0] - 2026-12-13
+
+### Added
+
+- A public-record ledger (`public/js/record-ledger.js`) with 29 sourced
+  anchors across the 12/1 transcript, the 12/3 Senate hearing, the 12/10
+  written statement and post-hearing remarks.
+- Every one of the 24 scenes is mapped to its anchors. A “公开记录 / Public
+  record” button opens the current scene’s direct quotes, public facts,
+  post-hearing statements, dates and source links, and states what remains
+  dramatization.
+- `docs/PUBLIC-RECORD.md` records the full coverage matrix, source rules and
+  what is deliberately not included.
+- The 12/10 ending now uses Himes’s sourced “counterintelligence catastrophe”
+  quote, and the ending body names the public Crawford/Fallon/Himes remarks.
+- Test count is 50; the ledger is covered scene-by-scene and every anchor is
+  checked for a date, source URL, bilingual text and note.
+
 ## [2.4.1] - 2026-12-12
 
 ### Added

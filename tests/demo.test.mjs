@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getHearing } from '../public/js/hearings.js';
 import { lawyerOptions, innerOptions, makeLawyerBranch, makeInnerBranch } from '../public/js/demo-branches.js';
+import { RECORDS, SCENE_RECORDS, recordsFor } from '../public/js/record-ledger.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -73,4 +74,36 @@ test('12/10 includes the sourced opening-statement quote about critical infrastr
   assert.match(en.meta.quote.text, /critical infrastructure/i);
   assert.match(en.meta.quote.text, /pillar of U\.S\. national security/i);
   assert.ok(en.scenes[0].question.some((b) => /critical infrastructure/i.test(b.text)), 'H01 English narration carries the quote');
+});
+
+test('every scene has public-record anchors and every anchor is traceable', () => {
+  const allScenes = [];
+  for (const hearingId of ['1204', '1210']) {
+    for (const lang of ['zh', 'en']) {
+      for (const scene of getHearing(hearingId, lang).scenes) allScenes.push([hearingId, scene.id]);
+    }
+  }
+  for (const [hearingId, sceneId] of allScenes) {
+    assert.ok(recordsFor(hearingId, sceneId).length > 0, `${hearingId}/${sceneId} has no record anchors`);
+  }
+  for (const record of RECORDS) {
+    assert.match(record.date, /^\d{4}-\d{2}-\d{2}$/, `${record.id} date`);
+    assert.match(record.url, /^https:\/\//, `${record.id} source URL`);
+    assert.ok(record.source, `${record.id} source label`);
+    assert.ok(record.zh && record.en, `${record.id} bilingual text`);
+    assert.ok(record.noteZh && record.noteEn, `${record.id} bilingual note`);
+    if (record.kind === 'quote') assert.match(record.zh + record.en, /[“”"]/, `${record.id} has no quotation marks`);
+  }
+  assert.ok(recordsFor('1210', 'H01').some((r) => r.id === 'R-1210-INFRA'));
+  assert.equal(Object.keys(SCENE_RECORDS).length, 24);
+});
+
+test('public-record ledger is documented and the ending uses a sourced post-hearing quote', async () => {
+  const doc = await readFile(path.join(root, 'docs/PUBLIC-RECORD.md'), 'utf8');
+  for (const record of RECORDS) assert.ok(doc.includes(record.id), `ledger doc missing ${record.id}`);
+  for (const scene of Object.keys(SCENE_RECORDS)) assert.ok(doc.includes(scene), `ledger doc missing ${scene}`);
+  const zh = getHearing('1210', 'zh');
+  assert.match(zh.ending.ending.quote.text, /反情报灾难/);
+  const en = getHearing('1210', 'en');
+  assert.match(en.ending.ending.quote.text, /counterintelligence catastrophe/i);
 });

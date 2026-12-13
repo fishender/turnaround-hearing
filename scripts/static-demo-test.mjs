@@ -23,8 +23,17 @@ if (await cdp.eval(`document.querySelector('#scene-statement')?.hidden`)) throw 
 await click('#scene-statement');
 await waitFor(async () => (await cdp.eval(`document.body.innerText.includes('关键基础设施')`)), 'opening statement quote');
 if (!(await cdp.eval(`document.body.innerText.includes('公开书面开场陈述节选')`))) throw new Error('opening statement source note missing');
+await sleep(450);
 await cdp.screenshot('logs/screens/demo-mode-statement.png');
 await click('[data-close-statement]');
+await sleep(150);
+if (await cdp.eval(`document.querySelector('#scene-record')?.hidden`)) throw new Error('public record button hidden');
+await click('#scene-record');
+await waitFor(async () => (await cdp.eval(`document.body.innerText.includes('本幕公开记录') && document.body.innerText.includes('直接引语')`)), 'public record modal');
+if (!(await cdp.eval(`document.body.innerText.includes('SBS News') && document.body.innerText.includes('公开书面声明')`))) throw new Error('public record sources missing');
+await sleep(450);
+await cdp.screenshot('logs/screens/demo-mode-record.png');
+await click('.modal-close');
 await sleep(150);
 const mode = await text('#story-mode-label');
 if (!mode.includes('无 Key 演示')) throw new Error('demo mode label missing: ' + mode);

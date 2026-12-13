@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.4.1 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.5.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -59,6 +59,8 @@ npm start
 - 顶部/底部/结局都会明确提示：**带 Key 才能输入自己的下一句，让 AI 现场回应**。
 
 12/10 的 12 幕律师备选是逐幕写的，不使用循环通用句；默认卡明确标为“默认 · 按公开记录”，避免把闭门重构说成已公开 transcript。开场还会显示已核实来源的书面声明原话：“英伟达已经不只是一家成功的美国科技公司，它成了全世界的关键基础设施，也是美国国家安全的支柱。”
+
+公开记录不再靠零散补句：`public/js/record-ledger.js` 维护 **29 条可核对锚点**，24 幕每一幕都能打开 **“公开记录 / Public record”**，看到本幕的直接引语、公开事实、会后声明、日期和来源；哪些是重构也写在卡片底部。完整矩阵见 **[docs/PUBLIC-RECORD.md](docs/PUBLIC-RECORD.md)**。
 
 带 Key 后能做什么：
 
@@ -329,6 +331,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 │   │   ├── story-ai.js         # /api/story/turn 客户端
 │   │   ├── story.js            # 叙事控制器、顾问席、卷宗、日志、结局
 │   │   ├── demo-branches.js    # 无 Key 演示的预写律师/心里话分支
+│   │   ├── record-ledger.js    # 29 条公开记录锚点、逐幕来源与完整记录链接
 │   │   ├── data.js             # 旧版人物/证物/证词数据
 │   │   ├── portraits.js        # 照片 + SVG 回退立绘
 │   │   ├── portraits-photos.js # 21 位角色照片映射 / 来源 / 授权
@@ -342,6 +345,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 ├── tests/                      # node:test：旧版 + 叙事版 + 服务端
 ├── scripts/                    # 无头 Chrome 验收脚本
 ├── PERSONAS.md                 # 18 位听证人物 + 5 位真实辩护律师
+├── docs/PUBLIC-RECORD.md        # 29 条公开记录 / 24 幕覆盖矩阵
 ├── PHOTO_CREDITS.md            # 人物照片来源与授权说明
 └── README.md
 ```
@@ -354,7 +358,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 48 项测试全部通过：
+当前 50 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
@@ -435,6 +439,8 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/demo-mode-play.jpg`](docs/screens/demo-mode-play.jpg)：正式版布局 + 灰色输入框 + 可点的“发言”按钮 + 左侧 3 律师/3 心里话选项。
   - [`docs/screens/demo-mode-branch.jpg`](docs/screens/demo-mode-branch.jpg)：选择“心里话”后的预写分支、议员反应、现场警告和“带 Key 才可自己写”提示。
   - [`docs/screens/demo-mode-statement.jpg`](docs/screens/demo-mode-statement.jpg)：12/10 开场书面声明原话，带公开来源标注。
+  - [`docs/screens/demo-mode-record.jpg`](docs/screens/demo-mode-record.jpg)：每一幕的“公开记录”台账，区分直接引语、公开事实与会后声明。
+  - [`docs/screens/demo-mode-dossier.jpg`](docs/screens/demo-mode-dossier.jpg)：人物档案加入公开记录/公开人物资料锚点。
   - [`docs/screens/demo-mode-ending.jpg`](docs/screens/demo-mode-ending.jpg)：正式版结局页，带 Key CTA。
 
 ## License / 授权

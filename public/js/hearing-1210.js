@@ -334,8 +334,12 @@ export const ENDING_1210 = {
     ],
     ending: {
       headline: '闭门会结束：两党称“反间谍灾难”，没有公开 transcript',
-      body: '12月10日，众议院情报委员会与黄仁勋进行了近三小时闭门会。黄仁勋公开道歉，并提出 Vera Rubin 的“端到端”销售模式；Crawford 表示失望，Himes 称这是“反间谍灾难”。闭门会没有公开逐字记录，本段为公开记录重构。Lutnick 12月17日参议院银行委员会问询待定。',
-      outcome: '闭门重构 · 没有 transcript 的听证'
+      body: '12月10日，众议院情报委员会与黄仁勋进行了近三小时闭门会。黄仁勋公开道歉，并提出 Vera Rubin 的“端到端”销售模式。会后，Crawford 表示对黄无法回答所有问题感到失望，并称委员会已把对 NVIDIA 的期待说得“abundantly clear”；Himes 称这是“从开始到结束的反情报灾难”；Fallon 称黄仁勋的“天真令人震惊”。闭门会没有公开逐字记录，本段为公开记录重构。Lutnick 12月17日参议院银行委员会问询待定。',
+      outcome: '闭门重构 · 没有 transcript 的听证',
+      quote: {
+        speaker: 'himes',
+        text: '“从开始到结束，这是一场反情报灾难。这是政府在保护我们最敏感资产方面的重大失败。”'
+      }
     }
   },
   en: {
@@ -345,8 +349,12 @@ export const ENDING_1210 = {
     ],
     ending: {
       headline: 'Closed hearing ends: both parties call it a “counterintelligence catastrophe”',
-      body: 'On December 10, the House Intelligence Committee questioned Jensen Huang for nearly three hours behind closed doors. Huang publicly apologized and presented a “end-to-end” sales model for Vera Rubin; Crawford said he was disappointed, and Himes called it a “counterintelligence catastrophe.” There is no public transcript. This episode is a public-record reconstruction. Lutnick’s December 17 Senate Banking session remains pending.',
-      outcome: 'Closed reconstruction · A hearing without a transcript'
+      body: 'On December 10, the House Intelligence Committee questioned Jensen Huang for nearly three hours behind closed doors. Huang publicly apologized and presented an “end-to-end” sales model for Vera Rubin. Afterward, Crawford said he was disappointed Huang could not answer every question and that the committee had made its expectations of Nvidia “abundantly clear”; Himes called it a “counterintelligence catastrophe”; Fallon called Huang’s naivete “remarkable and stunning.” There is no public transcript. This episode is a public-record reconstruction. Lutnick’s December 17 Senate Banking session remains pending.',
+      outcome: 'Closed reconstruction · A hearing without a transcript',
+      quote: {
+        speaker: 'himes',
+        text: '“From start to finish, this is a counterintelligence catastrophe. This is a massive failure on the part of the government to protect one of our most sensitive equities.”'
+      }
     }
   }
 };

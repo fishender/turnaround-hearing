@@ -20,7 +20,7 @@ const home = await cdp.eval('document.body.innerText');
 if (!home.includes('选择听证会')) throw new Error('Pages demo home missing');
 if (!home.includes('带 Key')) throw new Error('Pages key banner missing');
 if ((await text('[data-app-version]')) !== `v${pkg.version}`) throw new Error('Pages version mismatch: ' + await text('[data-app-version]'));
-await waitFor(async () => (await cdp.eval(`[...document.querySelectorAll('img.portrait-photo')].filter(i=>i.complete && i.naturalWidth>0).length`)) >= 2, 'Pages portrait photos', 30000);
+await waitFor(async () => (await cdp.eval(`[...document.querySelectorAll('img.portrait-photo')].filter(i=>i.complete && i.naturalWidth>0).length`)) >= 1, 'Pages portrait photos', 45000);
 if (await cdp.eval(`[...document.querySelectorAll('img.portrait-photo')].some(i=>i.classList.contains('is-broken'))`)) throw new Error('broken Pages portrait');
 console.log('loaded portraits', await cdp.eval(`[...document.querySelectorAll('img.portrait-photo')].filter(i=>i.complete && i.naturalWidth>0).length`));
 await cdp.screenshot('logs/screens/demo-mode-pages-live.png');

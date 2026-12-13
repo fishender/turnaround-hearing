@@ -12,6 +12,14 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.3.2] - 2026-12-12
+
+### Fixed
+
+- Corrected the live Pages smoke test: the demo title has one portrait
+  (`jensen.jpg`), not two, so the check now waits for one fully decoded photo
+  and then takes the screenshot. This was a test assumption, not a page bug.
+
 ## [2.3.1] - 2026-12-12
 
 ### Fixed

@@ -11,6 +11,7 @@ const waitFor = async (fn, label, timeout = 40000) => { const start=Date.now(); 
 await sleep(1200);
 if (!(await cdp.eval(`document.querySelector('#key-gate')?.hidden`))) throw new Error('key gate not hidden in demo');
 if (!(await cdp.eval(`document.body.innerText.includes('12月10日')`))) throw new Error('title hearing cards missing');
+if (!(await cdp.eval(`!document.querySelector('#demo-title-key')?.hidden && document.body.innerText.includes('带 Key')`))) throw new Error('title key CTA missing');
 await cdp.screenshot('logs/screens/demo-mode-title.png');
 await click('#start-1210');
 await waitFor(async () => (await cdp.eval(`document.querySelectorAll('#advice-list .advice-card').length`)) === 6, 'six advice cards');

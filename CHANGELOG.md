@@ -12,6 +12,16 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.3.1] - 2026-12-12
+
+### Fixed
+
+- The no-key title screen now carries a visible “带 Key 更好玩：自己写，AI 回你”
+  button, so the key upsell appears before the first hearing scene and the
+  live Pages smoke test can see it.
+- The demo title button opens the same “what a key unlocks” modal as the
+  in-hearing banner.
+
 ## [2.3.0] - 2026-12-12
 
 ### Changed

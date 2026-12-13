@@ -2126,7 +2126,7 @@ function bind() {
       openDemoKey();
       return;
     }
-    if (e.target.closest('#demo-key-open') || e.target.closest('[data-demo-key]')) {
+    if (e.target.closest('#demo-title-key') || e.target.closest('#demo-key-open') || e.target.closest('[data-demo-key]')) {
       e.preventDefault();
       openDemoKey();
       return;
@@ -2245,6 +2245,8 @@ bind();
 if (S.demoMode) {
   const gate = qs('#key-gate');
   if (gate) gate.hidden = true;
+  const titleKey = qs('#demo-title-key');
+  if (titleKey) titleKey.hidden = false;
   S.keyGateDone = true;
   S.health = { ok: true, demo: true, server_key: false, key_source: 'demo', version: '—' };
   paintHealth();

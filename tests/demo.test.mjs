@@ -61,3 +61,16 @@ test('every demo scene has three lawyer and three inner-voice choices in both la
     }
   }
 });
+
+test('12/10 includes the sourced opening-statement quote about critical infrastructure', () => {
+  const zh = getHearing('1210', 'zh');
+  assert.match(zh.meta.quote.text, /关键基础设施/);
+  assert.match(zh.meta.quote.text, /国家安全的支柱/);
+  assert.match(zh.meta.quote.source, /2026-12-10/);
+  assert.match(zh.meta.quote.note, /没有公开 transcript/);
+  assert.ok(zh.scenes[0].question.some((b) => b.text.includes('关键基础设施')), 'H01 narration carries the quote');
+  const en = getHearing('1210', 'en');
+  assert.match(en.meta.quote.text, /critical infrastructure/i);
+  assert.match(en.meta.quote.text, /pillar of U\.S\. national security/i);
+  assert.ok(en.scenes[0].question.some((b) => /critical infrastructure/i.test(b.text)), 'H01 English narration carries the quote');
+});

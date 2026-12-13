@@ -12,6 +12,7 @@
 - **Megaspeed**：NVIDIA 在 2024 年调查 Megaspeed；对方不愿让公司检查部分机箱；NVIDIA 在 **2025 年 6 月**把 Megaspeed 列入 no-sell 名单。司法部已就芯片走私调查向 NVIDIA 发出传票。
 - **其他**：黄在 12/3 听证会上说“Regretfully, I do believe that computers are being smuggled with our chips in it.”；安全许可问题、律师建议、Lutnick 12/17 作证等按公开报道处理。
 - **2026-12-10**：众议院情报委员会（HPSCI）对黄仁勋进行 **classified 闭门听证**，约 **3 小时**。黄仁勋公开道歉，称自己在安全问题上“poor judgment”，并在开场陈述中说“I should have been more careful. I’m sorry.”；他提出对 Vera Rubin 采用“端到端”销售模式，对部分客户保留系统所有权与可见性。Crawford 称失望，Himes 称“counterintelligence catastrophe”，Fallon 称“physically ill”，Bera、Crenshaw、Crow、Quigley 等有会后公开发言。**闭门会没有公开 transcript。**
+- **12/10 书面开场陈述原话**：黄仁勋写道，“NVIDIA is no longer merely a successful American tech company; it has become critical infrastructure for the entire world and a pillar of U.S. national security.” French Hill 12/12 新闻稿也引述 Huang 在开场陈述中把 NVIDIA 称为 “critical infrastructure”。中文游戏文本为“英伟达已经不只是一家成功的美国科技公司，它成了全世界的关键基础设施，也是美国国家安全的支柱。”该句已加入 12/10 开场场景与“书面声明”卡片。来源：[Hill release, 2026-12-12](https://hill.house.gov/news/documentsingle.aspx?DocumentID=10618)、[SBS News, 2026-12-11](https://news.sbs.co.kr/english/article.do?news_id=N1008888114)。
 - **2026-12-17**：商务部长 Howard Lutnick 预计在参议院银行委员会接受问询；报道多称 under-oath interview，部分参议员要求公开作证。是否公开仍待确认，本作尚未把它做成章节。
 
 ## 2. 明确架空的部分
@@ -43,6 +44,8 @@
 - [ABC News · lawmakers after Huang classified hearing](https://abcnews.com/amp/Politics/nvidia-ceo-jensen-huang-returning-house-classified-hearing/story?id=138757435)
 - [AP / ABC News · Huang apology and Vera Rubin model](https://abcnews.com/Business/wireStory/nvidia-ceo-jensen-huangs-apology-calm-roiling-anger-138812144)
 - [CBS News · Huang before House Intelligence Committee](https://www.cbsnews.com/news/nvidia-jensen-huang-house-intelligence-committee-classified-hearing/)
+- [Rep. French Hill · statement after the classified hearing, 2026-12-12](https://hill.house.gov/news/documentsingle.aspx?DocumentID=10618)
+- [SBS News · Huang’s written statement and Vera Rubin model, 2026-12-11](https://news.sbs.co.kr/english/article.do?news_id=N1008888114)
 - [公开报道 · 五位辩护律师的姓名与履历](https://doisongphapluat.nguoiduatin.vn/profile-dinh-cao-cua-5-luat-su-dung-sau-ceo-nvidia-jensen-huang-co-nguoi-tung-la-co-van-thuong-vien-my-cuu-cong-to-vien-va-nhung-ten-tuoi-hang-dau-gioi-luat-a682387.html)
 - 游戏内“资料来源 / 免责声明”弹窗也列出完整来源。
 

@@ -12,6 +12,20 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.4.1] - 2026-12-12
+
+### Added
+
+- The 12/10 chapter now includes Huang’s verified written opening-statement
+  line: “NVIDIA is no longer merely a successful American tech company; it has
+  become critical infrastructure for the entire world and a pillar of U.S.
+  national security.”
+- A “书面声明 / Written statement” button opens a full quote card with the
+  source line, and the same excerpt appears in the H01 scene narration.
+- The quote is documented in `FACT_AUDIT.md` and `docs/HEARINGS.md`, citing
+  Rep. French Hill’s December 12 release and SBS News’ December 11 report.
+- Test count is 48.
+
 ## [2.4.0] - 2026-12-12
 
 ### Changed

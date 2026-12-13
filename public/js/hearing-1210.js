@@ -24,8 +24,18 @@ export const META_1210 = {
   sceneLabelEn: 'CLOSED RECORD · PUBLIC RECONSTRUCTION',
   note: '闭门会没有公开逐字记录。以下为根据黄仁勋公开开场陈述、议员会后公开发言和公开报道的戏剧化重构；不声称还原密室内的真实问答。',
   noteEn: 'There is no public transcript of the closed session. This is a dramatic reconstruction based on Huang’s public opening statement, members’ public remarks after the hearing, and published reporting. It does not claim to reproduce the classified exchanges.',
-  sourceNote: '公开来源：House Permanent Select Committee on Intelligence 12/10 通知；AP/ABC 12/10 报道；CBS News 12/10 报道。闭门会本身不公开，具体问答为虚构重构。',
-  sourceNoteEn: 'Public sources: HPSCI notice for 12/10; AP/ABC reporting on 12/10; CBS News on 12/10. The closed session itself is not public; the specific exchanges are a fictional reconstruction.',
+  sourceNote: '公开来源：House Permanent Select Committee on Intelligence 12/10 通知；AP/ABC 12/10 报道；CBS News 12/10 报道；French Hill 12/12 新闻稿引述开场陈述；SBS News 12/11 报道。闭门会本身不公开，具体问答为虚构重构。',
+  sourceNoteEn: 'Public sources: HPSCI notice for 12/10; AP/ABC reporting on 12/10; CBS News on 12/10; Rep. French Hill’s December 12 release quoting the opening statement; SBS News on December 11. The closed session itself is not public; the specific exchanges are a fictional reconstruction.',
+  quoteZh: {
+    text: '英伟达已经不只是一家成功的美国科技公司，它成了全世界的关键基础设施，也是美国国家安全的支柱。',
+    source: '黄仁勋 · 致众议院情报委员会的书面声明 · 2026-12-10',
+    note: '公开书面开场陈述节选。闭门问答没有公开 transcript，本作不声称还原 SCIF 内的真实问答。'
+  },
+  quoteEn: {
+    text: 'NVIDIA is no longer merely a successful American tech company; it has become critical infrastructure for the entire world and a pillar of U.S. national security.',
+    source: 'Jensen Huang · written opening statement to HPSCI · December 10, 2026',
+    note: 'Excerpt from the public written opening statement. The closed Q&A has no public transcript; this game does not claim to reproduce the exchanges inside the SCIF.'
+  },
   locked: true,
   free: false,
   senatorRow: ['crawford', 'himes'],
@@ -50,10 +60,12 @@ export const SCENES_1210 = [
     id: 'H01', beatIndex: 0, speaker: 'crawford',
     question: {
       zh: [
+        { type: 'narration', text: '书面开场陈述（节选）：“英伟达已经不只是一家成功的美国科技公司，它成了全世界的关键基础设施，也是美国国家安全的支柱。”——黄仁勋，致众议院情报委员会的书面声明，2026年12月10日。' },
         { type: 'narration', text: '2026年12月10日，国会山。SCIF 的门在身后合上，手机被留在门外。没有摄像机，没有旁听席，只有一张长桌和两排文件。' },
         { type: 'dialogue', speaker: 'crawford', text: '这是一次闭门会。没有 transcript 会离开这个房间。黄先生，你已经在参议院作证、在众议院闭门访谈，这是第三次。今天，这个委员会为什么要相信你？' }
       ],
       en: [
+        { type: 'narration', text: 'From the written opening statement: “NVIDIA is no longer merely a successful American tech company; it has become critical infrastructure for the entire world and a pillar of U.S. national security.” — Jensen Huang, written statement to HPSCI, December 10, 2026.' },
         { type: 'narration', text: 'December 10, 2026. Capitol Hill. The SCIF door closes behind him. Phones stay outside. No cameras, no gallery — only a long table and two stacks of files.' },
         { type: 'dialogue', speaker: 'crawford', text: 'This is a closed session. No transcript leaves this room. Mr. Huang, you have testified before the Senate, sat for a House interview, and now you are here for a third appearance. Why should this committee believe you today?' }
       ]

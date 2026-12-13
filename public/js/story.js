@@ -1315,6 +1315,11 @@ function renderScene() {
   if (!node) return;
   const sceneLabel = qs('.scene-label');
   if (sceneLabel) sceneLabel.textContent = S.pack.locked ? S.pack.meta.sceneLabel : t('sceneLabel');
+  const statement = qs('#scene-statement');
+  if (statement) {
+    statement.hidden = !S.pack.meta?.quote;
+    statement.textContent = S.lang === 'en' ? 'Written statement' : '书面声明';
+  }
   const text = S.narration.slice(-2).join(' ').trim() || currentBeat().scene || '';
   node.textContent = text.length > 320 ? text.slice(0, 318) + '…' : text;
 }
@@ -1782,6 +1787,32 @@ async function openSettings(forceKey = false) {
   });
 }
 
+function openOpeningStatement() {
+  const q = S.pack.meta?.quote;
+  if (!q?.text) return;
+  const en = S.lang === 'en';
+  const body = `
+    <div class="opening-quote">
+      <div class="oq-mark" aria-hidden="true">“</div>
+      <blockquote>${esc(q.text)}</blockquote>
+      <div class="oq-source">${esc(q.source)}</div>
+      <p class="oq-note">${esc(q.note)}</p>
+    </div>
+    <div class="story-settings-actions">
+      <button class="btn btn-primary" type="button" data-close-statement>${en ? 'Back to the SCIF' : '返回闭门会'}</button>
+    </div>`;
+  ui.openModal({
+    title: en ? 'Written opening statement' : '书面开场陈述',
+    subtitle: 'HPSCI · DECEMBER 10, 2026 · PUBLIC RECORD',
+    body,
+    className: 'modal--narrow',
+    onMount(modal, close) {
+      modal.style.width = 'min(760px, 100%)';
+      modal.querySelector('[data-close-statement]')?.addEventListener('click', close);
+    }
+  });
+}
+
 function openLog() {
   const en = S.lang === 'en';
   const entries = S.transcript.filter((t) => t.kind === 'player' || t.kind === 'turn' || t.kind === 'opening');
@@ -2191,6 +2222,7 @@ function bind() {
       const kind = story.dataset.story;
       if (kind === 'files') openFiles();
       else if (kind === 'record') openRecord();
+      else if (kind === 'statement') openOpeningStatement();
       else if (kind === 'log') openLog();
       else if (kind === 'settings') openSettings();
       else if (kind === 'dossier') openDossier();

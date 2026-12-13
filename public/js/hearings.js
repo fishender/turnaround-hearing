@@ -32,6 +32,7 @@ function meta1210(lang) {
     sceneLabel: en ? META_1210.sceneLabelEn : META_1210.sceneLabel,
     modeLabel: en ? META_1210.modeLabelEn : META_1210.modeLabel,
     sourceNote: en ? META_1210.sourceNoteEn : META_1210.sourceNote,
+    quote: en ? META_1210.quoteEn : META_1210.quoteZh,
     dateLabel: en ? META_1210.dateLabelEn : META_1210.dateLabel
   };
 }

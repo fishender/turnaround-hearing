@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.4.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.4.1 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -58,7 +58,7 @@ npm start
 - 所有内容都是固定分支，不能自己写；
 - 顶部/底部/结局都会明确提示：**带 Key 才能输入自己的下一句，让 AI 现场回应**。
 
-12/10 的 12 幕律师备选是逐幕写的，不使用循环通用句；默认卡明确标为“默认 · 按公开记录”，避免把闭门重构说成已公开 transcript。
+12/10 的 12 幕律师备选是逐幕写的，不使用循环通用句；默认卡明确标为“默认 · 按公开记录”，避免把闭门重构说成已公开 transcript。开场还会显示已核实来源的书面声明原话：“英伟达已经不只是一家成功的美国科技公司，它成了全世界的关键基础设施，也是美国国家安全的支柱。”
 
 带 Key 后能做什么：
 
@@ -354,7 +354,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 47 项测试全部通过：
+当前 48 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
@@ -434,6 +434,7 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/demo-mode-title.jpg`](docs/screens/demo-mode-title.jpg)：无 Key 演示从正式版标题页进入。
   - [`docs/screens/demo-mode-play.jpg`](docs/screens/demo-mode-play.jpg)：正式版布局 + 灰色输入框 + 可点的“发言”按钮 + 左侧 3 律师/3 心里话选项。
   - [`docs/screens/demo-mode-branch.jpg`](docs/screens/demo-mode-branch.jpg)：选择“心里话”后的预写分支、议员反应、现场警告和“带 Key 才可自己写”提示。
+  - [`docs/screens/demo-mode-statement.jpg`](docs/screens/demo-mode-statement.jpg)：12/10 开场书面声明原话，带公开来源标注。
   - [`docs/screens/demo-mode-ending.jpg`](docs/screens/demo-mode-ending.jpg)：正式版结局页，带 Key CTA。
 
 ## License / 授权

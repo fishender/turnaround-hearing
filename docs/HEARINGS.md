@@ -18,6 +18,7 @@
 
 - 不声称还原 SCIF 内的真实问答；没有公开 transcript。
 - 以黄仁勋公开开场陈述、议员会后公开发言和公开报道为底。
+- 已加入书面开场陈述原话：“英伟达已经不只是一家成功的美国科技公司，它成了全世界的关键基础设施，也是美国国家安全的支柱。”英文原句：“NVIDIA is no longer merely a successful American tech company; it has become critical infrastructure for the entire world and a pillar of U.S. national security.” 这句出现在 12/10 第一幕和“书面声明”卡片中，并标注为公开书面声明节选。来源：[Hill release, 2026-12-12](https://hill.house.gov/news/documentsingle.aspx?DocumentID=10618)、[SBS News, 2026-12-11](https://news.sbs.co.kr/english/article.do?news_id=N1008888114)。
 - 游戏内固定 12 幕，不开放自由输入，避免把虚构对话伪装成闭门记录。
 - 结尾明确标注“闭门重构 · 没有 transcript 的听证”。
 
@@ -27,4 +28,6 @@
 - [ABC News · lawmakers after the classified hearing](https://abcnews.com/amp/Politics/nvidia-ceo-jensen-huang-returning-house-classified-hearing/story?id=138757435)
 - [AP / ABC News · Huang apology and Vera Rubin model](https://abcnews.com/Business/wireStory/nvidia-ceo-jensen-huangs-apology-calm-roiling-anger-138812144)
 - [CBS News · Huang before House Intelligence Committee](https://www.cbsnews.com/news/nvidia-jensen-huang-house-intelligence-committee-classified-hearing/)
+- [Rep. French Hill · statement after the classified hearing, 2026-12-12](https://hill.house.gov/news/documentsingle.aspx?DocumentID=10618)
+- [SBS News · Huang’s written statement and Vera Rubin model, 2026-12-11](https://news.sbs.co.kr/english/article.do?news_id=N1008888114)
 - [U.S. Senate Banking Committee](https://www.banking.senate.gov/) — committee schedule and Lutnick session.

@@ -19,6 +19,13 @@ if (!(await cdp.eval(`document.querySelector('#demo-banner') && !document.queryS
 if (!(await cdp.eval(`document.querySelector('#story-input')?.disabled`))) throw new Error('input not disabled');
 if (!(await cdp.eval(`document.querySelector('#advice-list').textContent.includes('律师建议') && document.querySelector('#advice-list').textContent.includes('你的心里话')`))) throw new Error('choice labels missing');
 if (!(await cdp.eval(`document.querySelector('#advice-list .advice-card .advice-label')?.textContent.includes('默认 · 按公开记录')`))) throw new Error('canonical default label missing');
+if (await cdp.eval(`document.querySelector('#scene-statement')?.hidden`)) throw new Error('opening statement button hidden');
+await click('#scene-statement');
+await waitFor(async () => (await cdp.eval(`document.body.innerText.includes('关键基础设施')`)), 'opening statement quote');
+if (!(await cdp.eval(`document.body.innerText.includes('公开书面开场陈述节选')`))) throw new Error('opening statement source note missing');
+await cdp.screenshot('logs/screens/demo-mode-statement.png');
+await click('[data-close-statement]');
+await sleep(150);
 const mode = await text('#story-mode-label');
 if (!mode.includes('无 Key 演示')) throw new Error('demo mode label missing: ' + mode);
 await waitFor(async () => (await cdp.eval(`[...document.querySelectorAll('img.portrait-photo')].filter(i=>i.complete && i.naturalWidth>0).length`)) >= 4, 'demo portraits', 20000);

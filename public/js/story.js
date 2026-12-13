@@ -6,6 +6,7 @@ import { CHARACTERS, PLAYABLE_SENATORS, SOURCES } from './data.js';
 import { HEARINGS, DEFAULT_HEARING, getHearing } from './hearings.js';
 import { EVIDENCE_DETAIL_EN, EVIDENCE_SUMMARY_EN } from './evidence-en.js';
 import { CHARACTER_ANALYSIS_EN } from './cast-en.js';
+import { lawyerOptions, innerOptions, kindLabel, makeLawyerBranch, makeInnerBranch } from './demo-branches.js';
 import { renderPortrait } from './portraits.js';
 import { audio } from './audio.js';
 import * as ui from './ui.js';
@@ -22,6 +23,8 @@ const INITIAL_STATE = { momentum: 0, fidelity: 100, turns: 0, outbursts: 0, flag
 // A real Senate hearing runs for hours, with a lunch recess and several
 // questioning rounds. The game is not real-time, but the clock and phase
 // should communicate that span instead of pretending this is a 20-minute chat.
+const DEMO_MODE = new URLSearchParams(location.search).get('demo') === '1';
+
 const HEARING_CLOCK = [
   { turn: 0,  time: '10:00 AM', phase: '主席开场 / Opening' },
   { turn: 3,  time: '10:35 AM', phase: '设备与记录 / Devices' },
@@ -44,6 +47,9 @@ function hearingSlot(turn) {
 const INITIAL_HEARING = getHearing(DEFAULT_HEARING, 'zh');
 const S = {
   hearingId: DEFAULT_HEARING,
+  demoMode: DEMO_MODE,
+  demoBranch: null,
+  demoWarnings: 0,
   pack: INITIAL_HEARING,
   beats: INITIAL_HEARING.beats,
   scenes: INITIAL_HEARING.scenes,
@@ -338,6 +344,11 @@ function paintVersion() {
 
 function paintHealth() {
   paintVersion();
+  if (S.demoMode) {
+    const badge = qs('#ai-badge');
+    if (badge) { badge.className = 'ai-badge is-off'; badge.innerHTML = '<i></i> DEMO · 无 Key'; }
+    return;
+  }
   const configured = aiConfigured();
   const label = aiLabel();
   const badge = qs('#ai-badge');
@@ -366,6 +377,8 @@ function resetStory(role, playerId, hearingId = DEFAULT_HEARING) {
   S.role = role === 'senator' ? 'senator' : 'jensen';
   S.lang = getLang();
   S.hearingId = HEARINGS[hearingId] ? hearingId : DEFAULT_HEARING;
+  S.demoBranch = null;
+  S.demoWarnings = 0;
   S.pack = getHearing(S.hearingId, S.lang);
   S.beats = S.pack.beats;
   S.scenes = S.pack.scenes;
@@ -405,8 +418,151 @@ function resetStory(role, playerId, hearingId = DEFAULT_HEARING) {
   S.lastAttempt = null;
 }
 
+function startDemoHearing(hearingId = DEFAULT_HEARING) {
+  if (S.busy) return;
+  resetStory('jensen', 'jensen', hearingId);
+  S.demoMode = true;
+  S.demoWarnings = 0;
+  S.demoBranch = null;
+  S.sessionId = `demo-${Date.now().toString(36)}`;
+  S.started = true;
+  S.busy = false;
+  S.ending = null;
+  S.canonicalMode = true;
+  S.diverged = false;
+  S.lastLog = null;
+  ui.closeModal();
+  ui.setScreen('story');
+  audio.init();
+  audio.setScene('hearing');
+  try { audio.sfx('gavel'); } catch {}
+  showDemoScene(0);
+}
+
+function showDemoScene(index) {
+  const h = S.pack;
+  const scene = h.scenes[index];
+  if (!scene) {
+    S.ending = h.ending.ending;
+    showEnding(S.ending);
+    return;
+  }
+  S.sceneIndex = index;
+  S.beatIndex = scene.beatIndex;
+  S.demoBranch = null;
+  S.lastReaction = null;
+  S.lastReactionName = null;
+  S.lastOutburst = false;
+  S.counselReaction = null;
+  S.narration = (scene.question || []).filter((b) => b.type === 'narration').map((b) => b.text);
+  const lastDialogue = [...(scene.question || [])].reverse().find((b) => b.type === 'dialogue')
+    || { type: 'dialogue', speaker: scene.speaker, text: '' };
+  S.lastDialogue = lastDialogue;
+  S.lastSpeaker = lastDialogue.speaker || scene.speaker;
+  S.state = {
+    ...S.state,
+    turns: index,
+    fidelity: 100,
+    momentum: Number(scene.stateDelta?.momentum) || 0,
+    outbursts: S.demoWarnings,
+    flags: []
+  };
+  for (const id of (scene.files || [])) {
+    if (STORY_FILES[id]) S.unlocked.add(id);
+  }
+  S.transcript.push({
+    kind: index === 0 ? 'opening' : 'turn',
+    beat: S.beats[scene.beatIndex] || S.beats[0],
+    blocks: scene.question,
+    historical: true
+  });
+  renderAll();
+}
+
+function demoChoose(kind, index) {
+  const scene = S.pack.scenes[S.sceneIndex];
+  if (!scene) return;
+  let branch = null;
+  let warnings = S.demoWarnings;
+  let choice = null;
+  if (kind === 'lawyer') {
+    choice = lawyerOptions(scene, S.lang)[index];
+    if (!choice) return;
+    branch = makeLawyerBranch(choice, scene, S.lang, S.hearingId);
+  } else {
+    choice = innerOptions(scene, S.hearingId, S.sceneIndex, S.lang)[index];
+    if (!choice) return;
+    const made = makeInnerBranch(choice, scene, S.lang, S.hearingId, warnings);
+    branch = made.branch;
+    warnings = made.warnings;
+  }
+  S.demoWarnings = warnings;
+  S.demoBranch = branch;
+  S.state = { ...S.state, outbursts: warnings, turns: Math.max(Number(S.state.turns) || 0, S.sceneIndex + 1) };
+  const lastDialogue = [...(branch.blocks || [])].reverse().find((b) => b.type === 'dialogue');
+  S.lastDialogue = lastDialogue || { type: 'dialogue', speaker: scene.speaker, text: '' };
+  S.lastSpeaker = S.lastDialogue.speaker || scene.speaker;
+  S.narration = (branch.blocks || []).filter((b) => b.type === 'narration').map((b) => b.text);
+  S.lastReaction = null;
+  S.lastReactionName = null;
+  S.lastOutburst = Boolean(branch.warning);
+  S.transcript.push({
+    kind: 'player', text: branch.text, justice: choice.justice || null,
+    beat: S.beats[S.beatIndex] || S.beats[0], historical: false
+  });
+  S.transcript.push({
+    kind: 'turn', blocks: branch.blocks, historical: false,
+    beat: S.beats[S.beatIndex] || S.beats[0]
+  });
+  renderAll();
+  try {
+    if (branch.warning) { audio.sfx('impact'); audio.sfx('gavel'); }
+    else { audio.sfx('paper'); }
+  } catch {}
+}
+
+function demoNext() {
+  if (!S.demoBranch) return;
+  const h = S.pack;
+  if (S.sceneIndex >= h.scenes.length - 1) {
+    S.ending = h.ending.ending;
+    showEnding(S.ending);
+    return;
+  }
+  showDemoScene(S.sceneIndex + 1);
+}
+
+function openDemoKey() {
+  const en = S.lang === 'en';
+  const body = `
+    <div class="story-settings-note">
+      <b>${t('demoKeyTitle')}</b><br />${t('demoKeyLead')}
+    </div>
+    <ul class="demo-key-list">
+      <li>${t('demoKey1')}</li>
+      <li>${t('demoKey2')}</li>
+      <li>${t('demoKey3')}</li>
+    </ul>
+    <div class="story-settings-note">${t('demoKeyNote')}</div>
+    <div class="story-settings-actions">
+      <a class="btn btn-primary" href="https://github.com/fishender/turnaround-hearing" target="_blank" rel="noopener">${en ? 'Open GitHub' : '打开 GitHub'}</a>
+      <button class="btn" type="button" data-close-demo-key>${t('demoKeyClose')}</button>
+    </div>`;
+  ui.openModal({
+    title: t('demoKeyTitle'),
+    subtitle: 'DEMO vs FULL VERSION',
+    body,
+    className: 'modal--narrow',
+    onMount(modal, close) {
+      modal.style.width = 'min(680px, 100%)';
+      modal.querySelector('[data-close-demo-key]')?.addEventListener('click', close);
+    }
+  });
+}
+
 async function startStory(role, playerId, hearingId = DEFAULT_HEARING) {
   if (S.busy) return;
+  if (S.demoMode) { startDemoHearing(hearingId); return; }
   if (!S.keyGateDone) { showKeyGate(); return; }
   if (!(await requireAI())) return;
   S.runId += 1;
@@ -756,7 +912,7 @@ function toggleAutoPlay() {
 }
 
 function canRejoin() {
-  return !S.pack.locked && S.role === 'jensen' && S.canonicalMode && S.diverged && !S.ending && S.sceneIndex < S.scenes.length - 1;
+  return !S.demoMode && !S.pack.locked && S.role === 'jensen' && S.canonicalMode && S.diverged && !S.ending && S.sceneIndex < S.scenes.length - 1;
 }
 
 function rejoinTargetIndex() {
@@ -964,8 +1120,24 @@ function renderHUD() {
   qs('#story-beat-title').textContent = beatTitle(shown);
   qs('#story-beat-en').textContent = shown.en;
   const locked = Boolean(S.pack.locked);
+  const demo = Boolean(S.demoMode);
   const storyScreen = qs('#screen-story');
-  if (storyScreen) storyScreen.classList.toggle('is-closed-door', locked);
+  if (storyScreen) {
+    storyScreen.classList.toggle('is-closed-door', locked);
+    storyScreen.classList.toggle('is-demo', demo);
+  }
+  const demoBanner = qs('#demo-banner');
+  if (demoBanner) {
+    demoBanner.hidden = !demo;
+    if (demo) {
+      const dbTitle = qs('#demo-banner-title');
+      const dbText = qs('#demo-banner-text');
+      const dbBtn = qs('#demo-key-open');
+      if (dbTitle) dbTitle.textContent = t('demoBannerTitle');
+      if (dbText) dbText.textContent = t('demoBannerText');
+      if (dbBtn) dbBtn.textContent = t('demoKeyCta');
+    }
+  }
   const live = qs('#story-live');
   if (live) live.textContent = S.pack.liveLabel || (S.lang === 'en' ? 'LIVE' : '直播');
   const date = qs('#story-date');
@@ -992,7 +1164,11 @@ function renderHUD() {
   const mode = qs('#story-mode');
   const modeLabel = qs('#story-mode-label');
   if (mode && modeLabel) {
-    if (locked) {
+    if (demo) {
+      mode.dataset.mode = 'demo';
+      const progress = `${Math.min(S.scenes.length, S.sceneIndex + 1)}/${S.scenes.length}`;
+      modeLabel.textContent = `${t('demoMode')} · ${progress}`;
+    } else if (locked) {
       mode.dataset.mode = 'closed';
       const progress = `${Math.min(S.scenes.length, S.sceneIndex + 1)}/${S.scenes.length}`;
       modeLabel.textContent = `${S.lang === 'en' ? 'Closed reconstruction' : '闭门重构'} · ${progress}`;
@@ -1024,7 +1200,7 @@ function renderHUD() {
   const warningCount = qs('#story-warning-count');
   if (warnings && warningCount) {
     const n = Number(S.state.outbursts || 0);
-    warnings.hidden = locked || n <= 0;
+    warnings.hidden = (!demo && locked) || n <= 0;
     warningCount.textContent = `${n}/5`;
     const pips = qs('#story-warning-pips');
     if (pips) pips.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
@@ -1033,7 +1209,7 @@ function renderHUD() {
 
   const auto = qs('#story-autoplay');
   if (auto) {
-    auto.hidden = S.role !== 'jensen' || S.diverged;
+    auto.hidden = demo || S.role !== 'jensen' || S.diverged;
     auto.disabled = S.diverged || Boolean(S.ending);
     auto.textContent = S.autoPlay ? t('pause') : t('autoplay');
     auto.classList.toggle('is-on', S.autoPlay);
@@ -1043,18 +1219,22 @@ function renderHUD() {
   const label = qs('#story-input-label');
   const storyInput = qs('#story-input');
   const send = qs('#story-send');
-  if (label) label.textContent = locked
-    ? (S.lang === 'en' ? 'Closed record' : '闭门记录')
-    : (S.diverged ? (S.lang === 'en' ? 'Free play' : '自由发挥') : t('inputLabel'));
+  if (label) label.textContent = demo
+    ? t('demoInputLabel')
+    : (locked
+      ? (S.lang === 'en' ? 'Closed record' : '闭门记录')
+      : (S.diverged ? (S.lang === 'en' ? 'Free play' : '自由发挥') : t('inputLabel')));
   if (storyInput) {
-    storyInput.placeholder = locked
-      ? t('placeholderClosed')
-      : (S.diverged
-        ? t('placeholderFree')
-        : (S.rejoined ? t('placeholderRejoined') : t('placeholderCanonical')));
-    storyInput.disabled = S.busy || Boolean(S.ending) || locked;
+    storyInput.placeholder = demo
+      ? t('demoInputPlaceholder')
+      : (locked
+        ? t('placeholderClosed')
+        : (S.diverged
+          ? t('placeholderFree')
+          : (S.rejoined ? t('placeholderRejoined') : t('placeholderCanonical'))));
+    storyInput.disabled = S.busy || Boolean(S.ending) || locked || demo;
   }
-  if (send) send.disabled = S.busy || Boolean(S.ending) || locked;
+  if (send) send.disabled = S.busy || Boolean(S.ending) || locked || demo;
   paintHealth();
 }
 
@@ -1130,10 +1310,67 @@ function renderScene() {
   node.textContent = text.length > 320 ? text.slice(0, 318) + '…' : text;
 }
 
+function renderDemoAdvice(wrap, hint) {
+  const input = qs('#story-input');
+  const send = qs('#story-send');
+  if (input) input.disabled = true;
+  if (send) send.disabled = true;
+  if (hint) hint.textContent = S.demoBranch ? t('demoBranch') : t('demoAdviceHint');
+  const h = S.pack;
+  const scene = h.scenes[S.sceneIndex];
+  if (!scene) {
+    wrap.innerHTML = `<div class="advice-empty">${t('adviceEmpty')}</div>`;
+    return;
+  }
+  if (S.demoBranch) {
+    wrap.innerHTML = `<div class="advice-section-label">${t('demoBranch')}</div>
+      <button class="advice-card demo-next" type="button" data-demo-next>
+        <div class="advice-headline"><div class="advice-copy"><div class="advice-name"><b>${t('demoNext')}</b></div><div class="advice-label">${t('demoBannerTitle')}</div></div><div class="advice-warn">→</div></div>
+        <div class="advice-text">${t('demoBranchKey')}</div>
+      </button>
+      <button class="advice-card demo-next" type="button" data-demo-key>
+        <div class="advice-copy"><div class="advice-name"><b>${t('demoKeyCta')}</b></div><div class="advice-label">KEY</div></div>
+        <div class="advice-text">${t('demoKeyLead')}</div>
+      </button>`;
+    wrap.scrollTop = 0;
+    return;
+  }
+  const lawyers = lawyerOptions(scene, S.lang);
+  const inner = innerOptions(scene, S.hearingId, S.sceneIndex, S.lang);
+  const lawyerCards = lawyers.map((x, i) => {
+    const j = JUSTICES[x.justice];
+    return `<button class="advice-card${x.canonical ? ' is-canonical' : ''}" type="button" data-demo-choice="lawyer:${i}">
+      <div class="advice-headline">
+        <div class="justice-portrait"><div class="portrait portrait--J">${j ? renderPortrait(j, { expression: x.canonical ? 'determined' : 'concerned' }) : ''}</div></div>
+        <div class="advice-copy">
+          <div class="advice-name"><b>${esc(j?.name || 'Counsel')}</b>${S.lang === 'en' ? '' : `<span>${esc(j?.cn || '')}</span>`}</div>
+          <div class="advice-label">${esc(x.label || '')}</div>
+        </div>
+      </div>
+      <div class="advice-text">${esc(x.text || '')}</div>
+    </button>`;
+  }).join('');
+  const innerCards = inner.map((x, i) => `<button class="advice-card is-inner" type="button" data-demo-choice="inner:${i}">
+    <div class="advice-headline">
+      <div class="advice-copy">
+        <div class="advice-name"><b>${t('demoInner')}</b><span>${esc(kindLabel(x.kind, S.lang))}</span></div>
+        <div class="advice-label">${t('demoInnerHint')}</div>
+      </div>
+      <div class="advice-warn">⚠</div>
+    </div>
+    <div class="advice-text">“${esc(x.text)}”</div>
+  </button>`).join('');
+  wrap.innerHTML = `<div class="advice-section-label">${t('demoLawyer')}</div>${lawyerCards}
+    <div class="advice-section-label is-inner">${t('demoInner')}</div>${innerCards}`;
+  wrap.scrollTop = 0;
+}
+
 function renderAdvice() {
   const wrap = qs('#advice-list');
   if (!wrap) return;
+  wrap.classList.toggle('demo-advice', Boolean(S.demoMode));
   const hint = qs('#advice-hint');
+  if (S.demoMode) { renderDemoAdvice(wrap, hint); return; }
   if (hint) hint.textContent = S.pack.locked
     ? t('adviceHintClosed')
     : (S.counselReaction
@@ -1420,6 +1657,7 @@ function openSenatorPicker() {
 }
 
 async function openSettings(forceKey = false) {
+  if (S.demoMode) { openDemoKey(); return; }
   await refreshHealth(true);
   const en = S.lang === 'en';
   const s = loadSettings();
@@ -1665,7 +1903,8 @@ function openSources() {
    ending
    ══════════════════════════════════════════════════════════════ */
 function canContinueCanonical() {
-  return !S.pack.locked
+  return !S.demoMode
+    && !S.pack.locked
     && S.canonicalMode
     && !S.diverged
     && S.role === 'jensen'
@@ -1732,14 +1971,20 @@ function showEnding(ending) {
     .map(([v, l]) => `<div class="ending-stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   const continueBtn = qs('#ending-continue');
   if (continueBtn) {
-    const canContinue = canContinueCanonical();
-    continueBtn.hidden = !canContinue;
-    continueBtn.textContent = S.lang === 'en'
-      ? 'Continue the hearing · free play'
-      : '继续听证 · 自由发挥';
-    continueBtn.title = S.lang === 'en'
-      ? 'Leave the fixed record and keep going to at least round 24'
-      : '离开固定记录，至少推到第 24 轮';
+    if (S.demoMode) {
+      continueBtn.hidden = false;
+      continueBtn.textContent = t('demoKeyCta');
+      continueBtn.title = t('demoKeyLead');
+    } else {
+      const canContinue = canContinueCanonical();
+      continueBtn.hidden = !canContinue;
+      continueBtn.textContent = S.lang === 'en'
+        ? 'Continue the hearing · free play'
+        : '继续听证 · 自由发挥';
+      continueBtn.title = S.lang === 'en'
+        ? 'Leave the fixed record and keep going to at least round 24'
+        : '离开固定记录，至少推到第 24 轮';
+    }
   }
   const links = qs('#ending-log-links');
   if (links) {
@@ -1750,6 +1995,8 @@ function showEnding(ending) {
       : `<span class="story-test">${t('noLog')}</span>`;
   }
   S.ending = e;
+  const endingNote = qs('.ending-note');
+  if (endingNote && S.demoMode) endingNote.textContent = t('demoEndingNote');
   ui.closeModal();
   ui.setScreen('ending');
   audio.setScene('verdict');
@@ -1767,7 +2014,7 @@ function goTitle() {
   ui.closeModal();
   ui.setScreen('title');
   audio.setScene('title');
-  refreshHealth(true);
+  if (!S.demoMode) refreshHealth(true);
 }
 
 function showError(err, retry) {
@@ -1873,6 +2120,29 @@ function initKeyGate() {
 
 function bind() {
   document.addEventListener('click', (e) => {
+    const classicLink = e.target.closest('a[href="classic.html"]');
+    if (classicLink && S.demoMode) {
+      e.preventDefault();
+      openDemoKey();
+      return;
+    }
+    if (e.target.closest('#demo-key-open') || e.target.closest('[data-demo-key]')) {
+      e.preventDefault();
+      openDemoKey();
+      return;
+    }
+    const demoChoice = e.target.closest('[data-demo-choice]');
+    if (demoChoice) {
+      e.preventDefault();
+      const [kind, index] = String(demoChoice.dataset.demoChoice || '').split(':');
+      demoChoose(kind, Number(index));
+      return;
+    }
+    if (e.target.closest('[data-demo-next]')) {
+      e.preventDefault();
+      demoNext();
+      return;
+    }
     const langBtn = e.target.closest('[data-lang]');
     if (langBtn) { setLang(langBtn.dataset.lang); return; }
     const langToggle = e.target.closest('[data-lang-toggle]');
@@ -1906,7 +2176,8 @@ function bind() {
       return;
     }
     if (e.target.closest('#ending-continue')) {
-      continueHearing();
+      if (S.demoMode) openDemoKey();
+      else continueHearing();
       return;
     }
     if (e.target.closest('#ending-replay')) {
@@ -1955,11 +2226,32 @@ function bind() {
 /* ══════════════════════════════════════════════════════════════
    init
    ══════════════════════════════════════════════════════════════ */
+async function loadDemoVersion() {
+  try {
+    const r = await fetch('version.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const p = await r.json();
+    if (p.version) {
+      S.health = { ...(S.health || {}), version: p.version };
+      paintVersion();
+    }
+  } catch {}
+}
+
 applyI18n();
 paintTitle();
 audio.setMuted(Boolean(loadSettings().muted));
 bind();
-initKeyGate();
-liveClock();
-refreshHealth(true);
+if (S.demoMode) {
+  const gate = qs('#key-gate');
+  if (gate) gate.hidden = true;
+  S.keyGateDone = true;
+  S.health = { ok: true, demo: true, server_key: false, key_source: 'demo', version: '—' };
+  paintHealth();
+  loadDemoVersion();
+} else {
+  initKeyGate();
+  liveClock();
+  refreshHealth(true);
+}
 audio.setScene('title');

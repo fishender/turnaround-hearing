@@ -3,27 +3,52 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getHearing } from '../public/js/hearings.js';
+import { lawyerOptions, innerOptions, makeLawyerBranch, makeInnerBranch } from '../public/js/demo-branches.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
-test('static demo is present and has a visible no-key / full-version affordance', async () => {
-  const html = await readFile(path.join(root, 'public/demo.html'), 'utf8');
-  const js = await readFile(path.join(root, 'public/js/demo.js'), 'utf8');
-  const css = await readFile(path.join(root, 'public/css/demo.css'), 'utf8');
-  assert.match(html, /js\/demo\.js/);
-  assert.match(js, /带 Key 的完整版/);
-  assert.match(js, /data-key/);
-  assert.match(js, /locked-input/);
-  assert.match(js, /12\/10 即使有 Key 也保持固定重构/);
-  assert.match(js, /innerOptions/);
-  assert.match(js, /choice-card inner/);
-  assert.match(js, /预写分支/);
-  assert.match(css, /key-banner/);
-  assert.match(css, /locked-input/);
+test('static demo is the full layout with a visible no-key / full-version affordance', async () => {
+  const redirect = await readFile(path.join(root, 'public/demo.html'), 'utf8');
+  const page = await readFile(path.join(root, 'public/index.html'), 'utf8');
+  const story = await readFile(path.join(root, 'public/js/story.js'), 'utf8');
+  const branches = await readFile(path.join(root, 'public/js/demo-branches.js'), 'utf8');
+  assert.match(redirect, /index\.html\?demo=1/);
+  assert.match(page, /id="demo-banner"/);
+  assert.match(page, /id="demo-key-open"/);
+  assert.match(story, /startDemoHearing/);
+  assert.match(story, /data-demo-choice/);
+  assert.match(story, /demoInputPlaceholder/);
+  assert.match(story, /renderDemoAdvice/);
+  assert.match(branches, /export function innerOptions/);
+  assert.match(branches, /makeInnerBranch/);
+  await access(path.join(root, 'public/js/demo-branches.js'));
 });
 
-test('GitHub Pages root and Jekyll opt-out exist', async () => {
+test('GitHub Pages root and Jekyll opt-out point at the full demo layout', async () => {
   const index = await readFile(path.join(root, 'index.html'), 'utf8');
-  assert.match(index, /public\/demo\.html/);
+  assert.match(index, /public\/index\.html\?demo=1/);
   await access(path.join(root, '.nojekyll'));
+});
+
+test('every demo scene has three lawyer and three inner-voice choices in both languages', () => {
+  for (const hearingId of ['1204', '1210']) {
+    for (const lang of ['zh', 'en']) {
+      const hearing = getHearing(hearingId, lang);
+      assert.equal(hearing.scenes.length, 12, `${hearingId}/${lang} scene count`);
+      hearing.scenes.forEach((scene, i) => {
+        const lawyers = lawyerOptions(scene, lang);
+        const inner = innerOptions(scene, hearingId, i, lang);
+        assert.equal(lawyers.length, 3, `${hearingId}/${lang} scene ${i} lawyer choices`);
+        assert.equal(inner.length, 3, `${hearingId}/${lang} scene ${i} inner choices`);
+        assert.equal(new Set(lawyers.map((x) => x.text)).size, 3, `${hearingId}/${lang} scene ${i} duplicate lawyer line`);
+        assert.equal(new Set(inner.map((x) => x.text)).size, 3, `${hearingId}/${lang} scene ${i} duplicate inner line`);
+        assert.deepEqual(inner.map((x) => x.kind), ['insult', 'joke', 'contempt']);
+        lawyers.forEach((choice) => assert.ok(makeLawyerBranch(choice, scene, lang, hearingId).blocks.length >= 2));
+        const made = makeInnerBranch(inner[1], scene, lang, hearingId, 0);
+        assert.equal(made.warnings, 0, 'joke must not add a warning');
+        assert.ok(made.branch.blocks.length >= 2);
+      });
+    }
+  }
 });

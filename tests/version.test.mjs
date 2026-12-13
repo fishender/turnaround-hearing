@@ -17,4 +17,6 @@ test('package, README and CHANGELOG carry the same release version', async () =>
   const first = changelog.match(/^## \[([^\]]+)\]/m);
   assert.ok(first, 'CHANGELOG has a version heading');
   assert.equal(first[1], version);
+  const demoVersion = JSON.parse(await readFile(path.join(root, 'public/version.json'), 'utf8'));
+  assert.equal(demoVersion.version, version, 'public/version.json matches package.json');
 });

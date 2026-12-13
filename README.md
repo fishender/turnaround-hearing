@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.2.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.3.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -50,7 +50,7 @@ npm start
 
 **https://fishender.github.io/turnaround-hearing/**
 
-静态试玩会全程显示醒目的 **“无 Key 演示版”** 横幅和**灰色输入框**。每幕提供 **3 张律师建议 + 3 句预写“心里话”**（粗口 / 嘲弄 / 挑衅）：
+静态试玩**直接复用正式版的完整布局**：同样的参议员席、证人席、左侧律师建议、右侧文件架、底部输入框和右下角对话记录。只是输入框变灰，每幕提供 **3 张律师建议 + 3 句预写“心里话”**（粗口 / 嘲弄 / 挑衅）：
 
 - 选律师建议：按程序推进；
 - 选心里话：议员会按人设反应，累计现场警告；
@@ -325,12 +325,14 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 │   │   ├── canonical.js        # 12 幕记录重演脚本（默认路径，不调用模型）
 │   │   ├── story-ai.js         # /api/story/turn 客户端
 │   │   ├── story.js            # 叙事控制器、顾问席、卷宗、日志、结局
+│   │   ├── demo-branches.js    # 无 Key 演示的预写律师/心里话分支
 │   │   ├── data.js             # 旧版人物/证物/证词数据
 │   │   ├── portraits.js        # 照片 + SVG 回退立绘
 │   │   ├── portraits-photos.js # 21 位角色照片映射 / 来源 / 授权
 │   │   ├── audio.js            # WebAudio 合成音效
 │   │   ├── ui.js               # 弹窗、toast、FX
 │   │   └── store.js            # localStorage
+│   ├── version.json            # 静态演示版本号
 │   ├── assets/hearing-room.svg
 │   └── assets/portraits/      # 18 张议员/证人照片 + 5 位律师照片
 ├── logs/sessions/              # 每局 JSONL + 可下载 Markdown
@@ -349,7 +351,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 46 项测试全部通过：
+当前 47 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
@@ -359,7 +361,7 @@ npm test
 - **强情绪表情变体：15 位议员 + Jensen 的 shocked/angry 速写不会共用同一张脸**（真实照片表情需要图像模型或授权表情照；当前强情绪仍用 SVG 速写，原因见「已知限制」）；
 - **语义裁判：程序性/实质/矛盾/出格四类判断、性羞辱与威胁、跨轮矛盾、目标议员识别**；
 - **出格顾问席回归：三张卡必须点名被冒犯者、全部为止损动作、不得标记按记录/历史；中英文模板均有测试**；
-- **版本号一致性：package.json、README 版本行、CHANGELOG 最新条目三者必须一致**；
+- **版本号一致性：package.json、README 版本行、CHANGELOG 最新条目、public/version.json 四者必须一致**；
 - **事实边界：138/122 次数、近 12 小时闭门访谈、上海设备证词、架空 12/4 续会、真实律师姓名**；
 - **严肃/搞怪双路径：程序性建议不误报；非辱骂玩笑会被现场接住并显示在主讲字幕**；
 - **中英双语 canonical 12 幕结构、英文服务端回放**；
@@ -426,9 +428,10 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/two-hearings-title.jpg`](docs/screens/two-hearings-title.jpg)：标题页选择 12/4 公开续会或 12/10 闭门听证。
   - [`docs/screens/closed-door-hearing.jpg`](docs/screens/closed-door-hearing.jpg)：SCIF 闭门会；无媒体、固定公开记录卡、输入禁用。
   - [`docs/screens/closed-door-ending.jpg`](docs/screens/closed-door-ending.jpg)：12/10 闭门重构结局，明确标注“没有公开 transcript”。
-  - [`docs/screens/static-demo-home.jpg`](docs/screens/static-demo-home.jpg)：无需 Key 的 GitHub Pages 静态试玩首页。
-  - [`docs/screens/static-demo-play.jpg`](docs/screens/static-demo-play.jpg)：试玩过程中的常驻“无 Key 演示版”横幅、禁用输入框和“带 Key 能做什么”按钮。
-  - [`docs/screens/static-demo-branch.jpg`](docs/screens/static-demo-branch.jpg)：选择“心里话”后的预写分支、议员反应、现场警告和“带 Key 才可自己写”提示。
+  - [`docs/screens/demo-mode-title.jpg`](docs/screens/demo-mode-title.jpg)：无 Key 演示从正式版标题页进入。
+  - [`docs/screens/demo-mode-play.jpg`](docs/screens/demo-mode-play.jpg)：正式版布局 + 灰色输入框 + 左侧 3 律师/3 心里话选项。
+  - [`docs/screens/demo-mode-branch.jpg`](docs/screens/demo-mode-branch.jpg)：选择“心里话”后的预写分支、议员反应、现场警告和“带 Key 才可自己写”提示。
+  - [`docs/screens/demo-mode-ending.jpg`](docs/screens/demo-mode-ending.jpg)：正式版结局页，带 Key CTA。
 
 ## License / 授权
 

@@ -12,6 +12,32 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.3.0] - 2026-12-12
+
+### Changed
+
+- The no-key demo no longer uses a separate layout. It runs the **same full
+  game shell** (`index.html?demo=1`) with the same stage, senator row, file
+  shelf, history rail and bottom form; only the input is grey and disabled.
+- Lawyer advice and pre-written inner-voice branches now render in the normal
+  left advice panel, with 3 lawyer cards and 3 inner-voice cards per scene.
+- Added a persistent red “带 Key 更好玩” banner, a full-layout demo ending CTA,
+  and a “what a key unlocks” modal.
+- Added `public/version.json` so the static demo shows the release version
+  locally and on GitHub Pages, and the “classic testimony” link cannot escape
+  into a key-gated screen from demo mode.
+
+### Removed
+
+- The old standalone demo page layout and its duplicated `public/js/demo.js`
+  / `public/css/demo.css`.
+
+### Tests
+
+- 47 Node tests, including every demo scene offering three lawyer and three
+  inner-voice choices in both languages, and a version-consistency check for
+  `public/version.json`.
+
 ## [2.2.0] - 2026-12-12
 
 ### Added

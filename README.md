@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.3.2 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.4.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -50,12 +50,15 @@ npm start
 
 **https://fishender.github.io/turnaround-hearing/**
 
-静态试玩**直接复用正式版的完整布局**：同样的参议员席、证人席、左侧律师建议、右侧文件架、底部输入框和右下角对话记录。只是输入框变灰，每幕提供 **3 张律师建议 + 3 句预写“心里话”**（粗口 / 嘲弄 / 挑衅）：
+静态试玩**直接复用正式版的完整布局**：同样的参议员席、证人席、左侧律师建议、右侧文件架、底部输入框和右下角对话记录。输入框变灰，但**底部“发言”按钮可点**：它默认使用第一张“默认 · 按记录”律师卡；每幕另有 **3 张律师建议 + 3 句预写“心里话”**（粗口 / 嘲弄 / 挑衅）：
 
-- 选律师建议：按程序推进；
+- 点“发言”：按第一张律师卡（真实记录/公开记录口径）回答；分支出现后按钮变成“下一幕”；
+- 选律师建议：按程序推进，不累计警告；
 - 选心里话：议员会按人设反应，累计现场警告；
 - 所有内容都是固定分支，不能自己写；
 - 顶部/底部/结局都会明确提示：**带 Key 才能输入自己的下一句，让 AI 现场回应**。
+
+12/10 的 12 幕律师备选是逐幕写的，不使用循环通用句；默认卡明确标为“默认 · 按公开记录”，避免把闭门重构说成已公开 transcript。
 
 带 Key 后能做什么：
 
@@ -377,7 +380,7 @@ npm test
 - 自动播放：开局点一次，约 35 秒走完 12 幕；
 - 自由偏离：点非默认卡或输入自由文本 → HUD 变“自由发挥 · 第 N 轮”，AI 接管；
 - 出格顾问席回归：`node scripts/outburst-advice-test.mjs` → 警告出现后必须显示红色“顾问席反应”条，三张卡全部点名被冒犯者且为止损动作，不能出现“按记录”或下一议题卡；
-- 静态试玩：`node scripts/static-demo-test.mjs` / `node scripts/static-pages-test.mjs` → 两场听证可进入、无 Key 横幅常驻、输入框禁用、带 Key 说明弹窗可开、12 幕能走到结局，Pages 根路径能重定向；
+- 静态试玩：`node scripts/static-demo-test.mjs` / `node scripts/static-pages-test.mjs` → 两场听证可进入、无 Key 横幅常驻、输入框禁用但“发言/下一幕”可点、带 Key 说明弹窗可开、12 幕能走到结局，Pages 根路径能重定向；
 - 12 幕结局后点“继续听证” → 第 13 轮自由发挥，下一轮服务端返回 `extended`，到第 24 轮前不会生成 ending；
 - 桌面 1440×900、手机 390×844 截图；
 - 日志 JSONL/Markdown 下载，确认无 API Key 泄漏，并区分 `记录重演` / `自由发挥`。
@@ -429,7 +432,7 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/closed-door-hearing.jpg`](docs/screens/closed-door-hearing.jpg)：SCIF 闭门会；无媒体、固定公开记录卡、输入禁用。
   - [`docs/screens/closed-door-ending.jpg`](docs/screens/closed-door-ending.jpg)：12/10 闭门重构结局，明确标注“没有公开 transcript”。
   - [`docs/screens/demo-mode-title.jpg`](docs/screens/demo-mode-title.jpg)：无 Key 演示从正式版标题页进入。
-  - [`docs/screens/demo-mode-play.jpg`](docs/screens/demo-mode-play.jpg)：正式版布局 + 灰色输入框 + 左侧 3 律师/3 心里话选项。
+  - [`docs/screens/demo-mode-play.jpg`](docs/screens/demo-mode-play.jpg)：正式版布局 + 灰色输入框 + 可点的“发言”按钮 + 左侧 3 律师/3 心里话选项。
   - [`docs/screens/demo-mode-branch.jpg`](docs/screens/demo-mode-branch.jpg)：选择“心里话”后的预写分支、议员反应、现场警告和“带 Key 才可自己写”提示。
   - [`docs/screens/demo-mode-ending.jpg`](docs/screens/demo-mode-ending.jpg)：正式版结局页，带 Key CTA。
 

@@ -33,6 +33,7 @@ test('GitHub Pages root and Jekyll opt-out point at the full demo layout', async
 
 test('every demo scene has three lawyer and three inner-voice choices in both languages', () => {
   for (const hearingId of ['1204', '1210']) {
+    const seenClosedLawyers = new Set();
     for (const lang of ['zh', 'en']) {
       const hearing = getHearing(hearingId, lang);
       assert.equal(hearing.scenes.length, 12, `${hearingId}/${lang} scene count`);
@@ -44,6 +45,14 @@ test('every demo scene has three lawyer and three inner-voice choices in both la
         assert.equal(new Set(lawyers.map((x) => x.text)).size, 3, `${hearingId}/${lang} scene ${i} duplicate lawyer line`);
         assert.equal(new Set(inner.map((x) => x.text)).size, 3, `${hearingId}/${lang} scene ${i} duplicate inner line`);
         assert.deepEqual(inner.map((x) => x.kind), ['insult', 'joke', 'contempt']);
+        assert.equal(lawyers[0].canonical, true, `${hearingId}/${lang} scene ${i} default card`);
+        assert.equal(lawyers[0].text, scene.defaultAnswer, `${hearingId}/${lang} scene ${i} default text`);
+        if (hearingId === '1210') {
+          for (const choice of lawyers.slice(1)) {
+            assert.ok(!seenClosedLawyers.has(choice.text), `1210/${lang} scene ${i} reuses a generic option`);
+            seenClosedLawyers.add(choice.text);
+          }
+        }
         lawyers.forEach((choice) => assert.ok(makeLawyerBranch(choice, scene, lang, hearingId).blocks.length >= 2));
         const made = makeInnerBranch(inner[1], scene, lang, hearingId, 0);
         assert.equal(made.warnings, 0, 'joke must not add a warning');

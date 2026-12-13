@@ -167,7 +167,7 @@ export const CANONICAL_SCENES_EN = [
     defaultLabel: 'On the record · Not naive',
     defaultAnswer: 'Senator, I don’t think I’m naive. I saw the problem, and we acted. As for Elvis, I don’t know, sir.',
     alternatives: [
-      { justice: 'reisner', text: 'Senator, I will answer with a little self-deprecation and then bring it back to the timeline.', label: 'Pragmatic · Defuse it' },
+      { justice: 'reisner', text: 'Senator, if I told you Elvis was alive, you would not believe me either. What I can answer is this: I knew Megaspeed was a problem in 2024, the May 2025 dinner was public, and we cut the company off in June 2025.', label: 'Pragmatic · Defuse it, then the timeline' },
       { justice: 'fischman', text: 'I will not guess about Elvis. I will give dates: 2024, 2025, 2026.', label: 'Facts · Dates only' }
     ],
     files: ['F_CUTOFF'], stateDelta: { momentum: -1, fidelity: 0 }

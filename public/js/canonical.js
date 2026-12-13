@@ -63,7 +63,7 @@ export const CANONICAL_SCENES = [
     ],
     defaultJustice: 'levy',
     defaultLabel: '按记录 · 律师建议',
-    defaultAnswer: '我的律师给了我那个建议，女士。 他们告诉我，这段关系不需要填进外国联系人栏。',
+    defaultAnswer: '我的律师给了我那个建议，女士。他们告诉我，这段关系不需要填进外国联系人栏。',
     alternatives: [
       { justice: 'brown', text: '在回答之前，我想问：谁知道这段关系、谁有义务报告、谁在保护谁？', label: '权利 · 审批链' },
       { justice: 'reisner', text: '我承认律师建议，但请把问题收窄到：我本人是否认为有披露义务。', label: '务实 · 收窄争点' }
@@ -99,7 +99,7 @@ export const CANONICAL_SCENES = [
     ],
     defaultJustice: 'fischman',
     defaultLabel: '按记录 · 电话与律师',
-    defaultAnswer: '她打电话来，是因为她想打。 她问为什么被拘留。我打电话给Tim Teter，他又打电话给商务部询问。我没有向她提供任何信息。',
+    defaultAnswer: '她打电话来，是因为她想打。她问为什么被拘留。我打电话给Tim Teter，他又打电话给商务部询问。我没有向她提供任何信息。',
     alternatives: [
       { justice: 'brown', text: '在回答之前，我想问：谁有义务报告这段接触？谁在保护谁？', label: '权利 · 报告义务' },
       { justice: 'levy', text: '我只回答我做了什么：她打电话，我联系Tim Teter，他联系商务部。', label: '程序 · 只答动作' }
@@ -113,11 +113,11 @@ export const CANONICAL_SCENES = [
     speaker: 'rounds',
     question: [
       { type: 'narration', text: 'Rounds把一张时间线表推到桌角，上面用黄色荧光笔画了三个日期。' },
-      { type: 'dialogue', speaker: 'rounds', text: '让我理解一下时间线。 你们在2025年6月把Megaspeed放进禁售名单。你什么时候知道它可能转运芯片？为什么到2025年5月，你还在台北和Alice Huang吃饭？' }
+      { type: 'dialogue', speaker: 'rounds', text: '让我理解一下时间线。你们在2025年6月把Megaspeed放进禁售名单。你什么时候知道它可能转运芯片？为什么到2025年5月，你还在台北和Alice Huang吃饭？' }
     ],
     defaultJustice: 'fischman',
     defaultLabel: '按记录 · 时间线',
-    defaultAnswer: '我只能猜，先生，大约在2025年。 我们在2024年调查Megaspeed，他们拒绝我们检查机箱，我们随后停止销售。2025年5月那顿饭是公开场合，我没有和她谈交易。',
+    defaultAnswer: '我只能猜，先生，大约在2025年。我们在2024年调查Megaspeed，他们拒绝我们检查机箱，我们随后停止销售。2025年5月那顿饭是公开场合，我没有和她谈交易。',
     alternatives: [
       { justice: 'levy', text: '我只给日期，不猜：2024年调查、2025年6月断供、2025年5月饭局。', label: '程序 · 只给日期' },
       { justice: 'reisner', text: '我承认那顿饭，但请把问题收窄到：我有没有和她谈交易。', label: '务实 · 收窄争点' }
@@ -135,7 +135,7 @@ export const CANONICAL_SCENES = [
     ],
     defaultJustice: 'reisner',
     defaultLabel: '按记录 · 区域结算',
-    defaultAnswer: '新加坡是我们的区域结算和开票中心，合同签在新加坡，算力部署在亚太其他司法管辖区。这是标准的商业架构。但让我说清楚——我不认为Megaspeed把芯片转运到了中国。 我们已经切断它，并向政府报告。',
+    defaultAnswer: '新加坡是我们的区域结算和开票中心，合同签在新加坡，算力部署在亚太其他司法管辖区。这是标准的商业架构。但让我说清楚——我不认为Megaspeed把芯片转运到了中国。我们已经切断它，并向政府报告。',
     alternatives: [
       { justice: 'haag', text: '主席先生，我想请委员会明确：出口管制的执法权限属于商务部，企业的报告义务边界在哪里？', label: '文本 · 权限边界' },
       { justice: 'brown', text: '我想把问题落到具体的人：谁最终受益、谁承担风险、谁被隐瞒。', label: '权利 · 具体的人' }
@@ -149,11 +149,11 @@ export const CANONICAL_SCENES = [
     speaker: 'banks',
     question: [
       { type: 'narration', text: 'Banks把笔帽拧上，抬起头，语速慢得像在念一份作战简报。' },
-      { type: 'dialogue', speaker: 'banks', text: '我直说吧。 你的芯片到了我们最大对手手里。你的轻率让这件事发生了。你现在告诉委员会，你切断了一家你早该切断的公司——这听起来像什么？' }
+      { type: 'dialogue', speaker: 'banks', text: '我直说吧。你的芯片到了我们最大对手手里。你的轻率让这件事发生了。你现在告诉委员会，你切断了一家你早该切断的公司——这听起来像什么？' }
     ],
     defaultJustice: 'reisner',
     defaultLabel: '按记录 · 承认走私',
-    defaultAnswer: '很遗憾，我确实相信有电脑带着我们的芯片被走私出去。 但NVIDIA没有参与走私。我们切断了Megaspeed，向政府报告了。',
+    defaultAnswer: '很遗憾，我确实相信有电脑带着我们的芯片被走私出去。但NVIDIA没有参与走私。我们切断了Megaspeed，向政府报告了。',
     alternatives: [
       { justice: 'levy', text: '我承认走私存在，但请不要把“NVIDIA参与”写进记录。我只按原文回答。', label: '程序 · 区分事实' },
       { justice: 'brown', text: '在回答之前，我想问：谁被伤害、谁负责、谁监督？', label: '权利 · 问责' }
@@ -167,7 +167,7 @@ export const CANONICAL_SCENES = [
     speaker: 'ricketts',
     question: [
       { type: 'narration', text: 'Ricketts把董事会声明和Truth Social帖子并排放在桌上。' },
-      { type: 'dialogue', speaker: 'ricketts', text: '我得告诉你，你在这里没有可信度。你说的话我一个字都不信。 11月17日董事会说“不打算让你复职”；11月22日总统发帖；11月23日你回来了。这六天发生了什么？' }
+      { type: 'dialogue', speaker: 'ricketts', text: '我得告诉你，你在这里没有可信度。你说的话我一个字都不信。11月17日董事会说“不打算让你复职”；11月22日总统发帖；11月23日你回来了。这六天发生了什么？' }
     ],
     defaultJustice: 'levy',
     defaultLabel: '按记录 · 无交易',
@@ -189,7 +189,7 @@ export const CANONICAL_SCENES = [
     ],
     defaultJustice: 'levy',
     defaultLabel: '按记录 · 家庭电话',
-    defaultAnswer: '总统打电话来问我的家人。 他说如果我回来，他会很高兴。我没有向总统承诺任何东西。没有交易，先生。',
+    defaultAnswer: '总统打电话来问我的家人。他说如果我回来，他会很高兴。我没有向总统承诺任何东西。没有交易，先生。',
     alternatives: [
       { justice: 'fischman', text: '我按时间线回答：总统哪一天打电话、副总统哪一天打电话、谁在场。', label: '事实 · 时间线' },
       { justice: 'brown', text: '我想问：谁先提出复职？谁承担代价？', label: '权利 · 谁承担' }
@@ -209,7 +209,7 @@ export const CANONICAL_SCENES = [
     defaultLabel: '按记录 · 不认天真',
     defaultAnswer: '参议员，我不认为我天真。我看到了问题，也采取了行动。至于猫王——我不知道，先生。',
     alternatives: [
-      { justice: 'reisner', text: '参议员，我用一句自嘲回答，然后把时间线拉回来。', label: '务实 · 自嘲化解' },
+      { justice: 'reisner', text: '参议员，我要是说猫王还活着，您大概也不会信。我能回答的是：2024年我知道 Megaspeed 有问题，2025年5月那顿饭是公开场合，2025年6月我们切断了它。', label: '务实 · 自嘲后回到时间线' },
       { justice: 'fischman', text: '我不猜猫王，我只给日期：2024、2025、2026。', label: '事实 · 只给日期' }
     ],
     files: ['F_CUTOFF'],
@@ -225,7 +225,7 @@ export const CANONICAL_SCENES = [
     ],
     defaultJustice: 'fischman',
     defaultLabel: '按记录 · 不记得',
-    defaultAnswer: '我不记得，女士。 但NVIDIA正在配合调查，也在自己做调查。',
+    defaultAnswer: '我不记得，女士。但NVIDIA正在配合调查，也在自己做调查。',
     alternatives: [
       { justice: 'levy', text: '我只回答“不记得”，不替公司下结论。', label: '程序 · 只答本人' },
       { justice: 'brown', text: '我要求把调查记录列入，再回答谁被保护、谁被隐瞒。', label: '权利 · 列入记录' }
@@ -238,7 +238,7 @@ export const CANONICAL_SCENES = [
 export const CANONICAL_ENDING = {
   blocks: [
     { type: 'narration', text: 'Warren合上文件。旁听席安静下来，只剩摄像机快门和空调出风口的嗡鸣。Scott拿起槌子。' },
-    { type: 'dialogue', speaker: 'scott', text: '记录将继续保持开放。 本席会与委员会成员协商，推动商务部长Lutnick到会作证。听证会休会。' },
+    { type: 'dialogue', speaker: 'scott', text: '记录将继续保持开放。本席会与委员会成员协商，推动商务部长Lutnick到会作证。听证会休会。' },
     { type: 'narration', text: '槌声落下。书记员把记录合上。黄仁勋站起来，没有看镜头。十二分钟的休会流程，足够让“完全可信”这四个字出现一道裂缝。' }
   ],
   ending: {
@@ -275,7 +275,7 @@ export function canonicalSuggestions(scene) {
 export const CONTEMPT_ENDING = {
   blocks: [
     { type: 'narration', text: 'Scott 把槌子举起来，停了半秒，才落下。这一次他没有看证人，而是看向门口。两名 参议院警卫官 从侧门走进来，脚步很轻，地毯上几乎没有声音。' },
-    { type: 'dialogue', speaker: 'scott', text: '证人已被警告五次。 记录在案。参议院警卫官，请把证人带离会场。委员会将就藐视国会程序进行表决。听证会暂停。' },
+    { type: 'dialogue', speaker: 'scott', text: '证人已被警告五次。记录在案。参议院警卫官，请把证人带离会场。委员会将就藐视国会程序进行表决。听证会暂停。' },
     { type: 'narration', text: '旁听席没有人说话。摄影记者放下相机，看着黄仁勋站起来。书记员在记录本上写下最后一行：五次警告，一次驱逐。听证会没有判决，但这一次，记录本身变成了判决。' }
   ],
   ending: {

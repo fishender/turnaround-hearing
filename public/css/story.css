@@ -995,11 +995,6 @@ html[lang="en"] .speech-bubble.is-question .speech-name::before { content: "QUES
 .advice-card.demo-next .advice-text { font-family: var(--font-mono); font-size: 12px; color: var(--gold-hi); }
 #story-input:disabled { opacity: .62; cursor: not-allowed; color: #bfb8ad; }
 #story-send:disabled { opacity: .5; cursor: not-allowed; }
-#screen-story.is-demo #story-send {
-  background: linear-gradient(180deg, #3b3831, #23211d);
-  border-color: #5b5549; color: #9d9689; text-shadow: none;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.4) inset;
-}
 @media (max-width: 820px) {
   .demo-banner { top: 48px; padding: 7px 9px; }
   .db-copy { min-width: 100%; order: 3; }

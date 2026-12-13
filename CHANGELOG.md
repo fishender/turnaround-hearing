@@ -12,6 +12,26 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.4.0] - 2026-12-12
+
+### Changed
+
+- The demo’s bottom “发言” button is now active. It uses the first
+  “默认 · 按记录 / 默认 · 按公开记录” lawyer card, so a player can advance
+  without clicking the left panel; once a branch is shown, the same button
+  becomes “下一幕”.
+- The default card is visually labelled as the record/public-record line, and
+  12/10’s default is explicitly “按公开记录” — the closed session still has no
+  public transcript.
+- Added scene-specific lawyer alternatives for all 12 scenes of the closed
+  12/10 reconstruction, replacing the repeated generic procedural lines.
+- Replaced one meta 12/4 lawyer line (“I will answer with self-deprecation”)
+  with an actual spoken answer, and normalized doubled spaces after full stops.
+- Reworked the 12/10 inner-voice pool around the SCIF setting rather than
+  reusing GPU-market jokes.
+- Demo tests now drive the send button through both the default answer and
+  the next-scene state.
+
 ## [2.3.2] - 2026-12-12
 
 ### Fixed

@@ -1220,7 +1220,7 @@ function renderHUD() {
   const storyInput = qs('#story-input');
   const send = qs('#story-send');
   if (label) label.textContent = demo
-    ? t('demoInputLabel')
+    ? t(S.pack.locked ? 'demoInputLabelClosed' : 'demoInputLabel')
     : (locked
       ? (S.lang === 'en' ? 'Closed record' : '闭门记录')
       : (S.diverged ? (S.lang === 'en' ? 'Free play' : '自由发挥') : t('inputLabel')));
@@ -1234,7 +1234,16 @@ function renderHUD() {
           : (S.rejoined ? t('placeholderRejoined') : t('placeholderCanonical'))));
     storyInput.disabled = S.busy || Boolean(S.ending) || locked || demo;
   }
-  if (send) send.disabled = S.busy || Boolean(S.ending) || locked || demo;
+  if (send) {
+    send.disabled = S.busy || Boolean(S.ending) || (!demo && locked);
+    if (demo) {
+      send.textContent = S.demoBranch ? t('demoNext') : t('send');
+      send.title = S.demoBranch ? t('demoBranch') : t('demoSendHint');
+    } else {
+      send.textContent = t('send');
+      send.title = '';
+    }
+  }
   paintHealth();
 }
 
@@ -1310,12 +1319,26 @@ function renderScene() {
   node.textContent = text.length > 320 ? text.slice(0, 318) + '…' : text;
 }
 
+function demoLawyerLabel(option) {
+  if (!option.canonical) return option.label || '';
+  const detail = String(option.label || '')
+    .replace(/^按(公开)?记录\s*·\s*/, '')
+    .replace(/^On the (public )?record\s*·\s*/, '')
+    .trim();
+  const base = t(S.pack.locked ? 'demoDefaultClosed' : 'demoDefault');
+  return detail ? `${base} · ${detail}` : base;
+}
+
 function renderDemoAdvice(wrap, hint) {
   const input = qs('#story-input');
   const send = qs('#story-send');
   if (input) input.disabled = true;
-  if (send) send.disabled = true;
-  if (hint) hint.textContent = S.demoBranch ? t('demoBranch') : t('demoAdviceHint');
+  if (send) {
+    send.disabled = S.busy || Boolean(S.ending);
+    send.textContent = S.demoBranch ? t('demoNext') : t('send');
+    send.title = S.demoBranch ? t('demoBranch') : t('demoSendHint');
+  }
+  if (hint) hint.textContent = S.demoBranch ? t('demoBranch') : t(S.pack.locked ? 'demoAdviceHintClosed' : 'demoAdviceHint');
   const h = S.pack;
   const scene = h.scenes[S.sceneIndex];
   if (!scene) {
@@ -1344,7 +1367,7 @@ function renderDemoAdvice(wrap, hint) {
         <div class="justice-portrait"><div class="portrait portrait--J">${j ? renderPortrait(j, { expression: x.canonical ? 'determined' : 'concerned' }) : ''}</div></div>
         <div class="advice-copy">
           <div class="advice-name"><b>${esc(j?.name || 'Counsel')}</b>${S.lang === 'en' ? '' : `<span>${esc(j?.cn || '')}</span>`}</div>
-          <div class="advice-label">${esc(x.label || '')}</div>
+          <div class="advice-label">${esc(demoLawyerLabel(x))}</div>
         </div>
       </div>
       <div class="advice-text">${esc(x.text || '')}</div>
@@ -2208,6 +2231,11 @@ function bind() {
 
   qs('#story-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (S.demoMode) {
+      if (S.demoBranch) demoNext();
+      else demoChoose('lawyer', 0);
+      return;
+    }
     const input = qs('#story-input');
     act(input?.value || '');
   });

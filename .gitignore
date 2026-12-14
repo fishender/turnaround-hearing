@@ -19,3 +19,6 @@ research/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local promo video deliverables (large; see video/README.md)
+video/

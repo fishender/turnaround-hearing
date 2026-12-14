@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>逆转听证会 · 弹幕直播场 / TURNAROUND HEARING LIVE</title>
+  <link rel="stylesheet" href="css/live.css" />
+</head>
+<body>
+  <main class="live-shell">
+    <div class="live-game">
+      <iframe id="game-frame" title="逆转听证会 · 弹幕直播游戏" allow="autoplay"></iframe>
+    </div>
+
+    <section class="live-ticker" aria-live="polite">
+      <div class="lt-kicker">DANMAKU CONTROL · 弹幕指挥</div>
+      <div class="lt-main" id="ticker-main">1–3 律师 · 4–6 心里话 · 发言 按记录 · N 下一幕 · R 重开</div>
+      <div class="lt-latest" id="ticker-latest">等待观众弹幕…</div>
+    </section>
+
+    <aside class="live-side">
+      <div class="ls-brand">
+        <b>逆转听证会</b>
+        <span>TURNAROUND HEARING · LIVE</span>
+      </div>
+      <div class="ls-status">
+        <i id="status-dot"></i>
+        <span id="status-text">正在连接弹幕桥…</span>
+      </div>
+      <div class="ls-room">房间 <b id="room-text">—</b><em id="room-clients"></em></div>
+
+      <div class="ls-label">弹幕指令 / COMMANDS</div>
+      <div id="command-list" class="ls-commands"></div>
+
+      <div class="ls-label">最近指令 / RECENT</div>
+      <div id="recent-list" class="ls-recent"><div class="ls-empty">等待观众弹幕…</div></div>
+
+      <div class="ls-latest" id="latest-command">等待第一条指令</div>
+
+      <form id="room-form" class="ls-room-form">
+        <input id="room-input" inputmode="numeric" placeholder="B站房间号" autocomplete="off" />
+        <button type="submit">连接弹幕</button>
+      </form>
+      <div class="ls-foot">
+        B站弹幕 → 游戏<br />
+        12/4 公开续会 · 12/10 闭门听证<br />
+        <span>无 Key 演示分支；12/10 室内问答为公开记录重构</span>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="js/live.js"></script>
+</body>
+</html>

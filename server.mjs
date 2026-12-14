@@ -16,6 +16,7 @@ import { CHARACTERS } from './public/js/data.js';
 import { buildJudgeMessages, normalizeJudgeResult, judgeMeta } from './lib/semantic-judge.mjs';
 import { buildOutburstCounsel } from './lib/counsel-response.mjs';
 import { getHearing } from './public/js/hearings.js';
+import { createBiliDanmaku } from './lib/bili-danmaku.mjs';
 import {
   BEATS, STORY_FILES, JUSTICES,
   buildStoryMessages, normalizeStoryResult, fallbackStoryResult,
@@ -36,6 +37,64 @@ const ALLOWED_MODELS = new Set(['deepseek-chat', 'deepseek-reasoner']);
 const MAX_BODY = 512 * 1024;
 const ACCESS_TOKEN = String(process.env.ACCESS_TOKEN || '').trim();
 const LOG_DIR = path.join(ROOT, 'logs', 'sessions');
+
+// ── Bilibili live danmaku bridge (SSE to the game page) ──────────────
+const liveClients = new Set();
+let liveBridge = null;
+let liveInfo = { state: 'stopped', roomId: null, liveStatus: 0, message: '', updatedAt: new Date().toISOString() };
+let liveRecent = [];
+let liveSeq = 0;
+const liveKeepAlive = setInterval(() => {
+  for (const res of liveClients) {
+    try { res.write(': ping\n\n'); } catch {}
+  }
+}, 15000);
+liveKeepAlive.unref?.();
+
+function liveSnapshot() {
+  return { ...liveInfo, clients: liveClients.size };
+}
+function liveBroadcast(event) {
+  const line = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of liveClients) {
+    try { res.write(line); } catch {}
+  }
+}
+function setLiveInfo(patch) {
+  liveInfo = { ...liveInfo, ...patch, updatedAt: new Date().toISOString() };
+  liveBroadcast({ type: 'status', ...liveSnapshot() });
+}
+function pushLiveDanmaku(d) {
+  const item = { id: ++liveSeq, text: String(d.text || '').slice(0, 80), user: String(d.user || '').slice(0, 40), uid: d.uid || 0, ts: Date.now() };
+  if (!item.text) return null;
+  liveRecent = [...liveRecent, item].slice(-20);
+  liveBroadcast({ type: 'danmaku', ...item });
+  return item;
+}
+function stopLive() {
+  try { liveBridge?.stop(); } catch {}
+  liveBridge = null;
+  setLiveInfo({ state: 'stopped', roomId: null, liveStatus: 0, message: '' });
+}
+async function startLive(roomId) {
+  const room = String(roomId || '').trim();
+  if (!/^\d+$/.test(room)) throw Object.assign(new Error('roomId must be numeric'), { status: 400 });
+  stopLive();
+  liveRecent = [];
+  setLiveInfo({ state: 'connecting', roomId: room, liveStatus: 0, message: 'connecting to Bilibili danmaku…' });
+  liveBridge = createBiliDanmaku({
+    roomId: room,
+    onDanmaku: (d) => pushLiveDanmaku(d),
+    onStatus: (st) => {
+      const message = st.state === 'error' || st.state === 'reconnecting' ? (st.message || st.reason || '') : '';
+      setLiveInfo({ state: st.state, roomId: st.roomId || room, liveStatus: st.liveStatus || 0, message });
+    },
+    log: process.env.DEBUG ? (m) => console.log(m) : () => {}
+  });
+  liveBridge.start().catch((err) => setLiveInfo({ state: 'error', message: err?.message || String(err) }));
+  return liveSnapshot();
+}
+
 
 async function resolveServerKey() {
   const envKey = String(process.env.DEEPSEEK_API_KEY || '').trim();
@@ -911,7 +970,7 @@ const server = http.createServer(async (req, res) => {
         version: APP_VERSION
       });
     }
-    if (url.pathname === '/api/llm' || url.pathname === '/api/story/turn' || url.pathname === '/api/log' || url.pathname.startsWith('/api/log/')) {
+    if (url.pathname === '/api/llm' || url.pathname === '/api/story/turn' || url.pathname === '/api/log' || url.pathname.startsWith('/api/log/') || url.pathname.startsWith('/api/live')) {
       if (!hasAccess(req, url)) {
         return json(res, 401, {
           ok: false,
@@ -919,6 +978,52 @@ const server = http.createServer(async (req, res) => {
           error: '需要访问口令。请使用带 ?token=... 的游戏链接打开。'
         });
       }
+    }
+    if (url.pathname === '/api/live/status') {
+      if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'GET only' });
+      return json(res, 200, { ok: true, ...liveSnapshot() });
+    }
+    if (url.pathname === '/api/live/events') {
+      if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'GET only' });
+      res.writeHead(200, {
+        'content-type': 'text/event-stream; charset=utf-8',
+        'cache-control': 'no-cache, no-transform',
+        connection: 'keep-alive',
+        'x-accel-buffering': 'no'
+      });
+      res.write(`retry: 3000\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'status', ...liveSnapshot() })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'recent', items: liveRecent })}\n\n`);
+      liveClients.add(res);
+      req.on('close', () => liveClients.delete(res));
+      return;
+    }
+    if (url.pathname === '/api/live/start') {
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'POST only' });
+      let body = {};
+      try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return json(res, 400, { ok: false, error: 'invalid JSON' }); }
+      const room = body.roomId || process.env.BILI_ROOM_ID || '';
+      if (!room) return json(res, 400, { ok: false, error: 'roomId required (or set BILI_ROOM_ID)' });
+      try {
+        const status = await startLive(room);
+        return json(res, 200, { ok: true, ...status });
+      } catch (err) {
+        return json(res, err?.status || 400, { ok: false, error: err?.message || String(err) });
+      }
+    }
+    if (url.pathname === '/api/live/stop') {
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'POST only' });
+      stopLive();
+      return json(res, 200, { ok: true, ...liveSnapshot() });
+    }
+    if (url.pathname === '/api/live/simulate') {
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'POST only' });
+      if (process.env.LIVE_ALLOW_SIMULATE !== '1') return json(res, 403, { ok: false, error: 'simulation disabled' });
+      let body = {};
+      try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return json(res, 400, { ok: false, error: 'invalid JSON' }); }
+      const item = pushLiveDanmaku({ text: body.text, user: body.user || 'test-viewer', uid: body.uid || 0 });
+      if (!item) return json(res, 400, { ok: false, error: 'text required' });
+      return json(res, 200, { ok: true, item });
     }
     if (url.pathname === '/api/llm') {
       if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'POST only' });
@@ -954,8 +1059,14 @@ server.listen(PORT, HOST, () => {
   console.log(`  Access: ${ACCESS_TOKEN ? 'token required' : 'open (localhost only)'}`);
   console.log(`  logs: ${LOG_DIR}`);
   console.log(`  upstream: ${UPSTREAM}\n`);
+  const envRoom = String(process.env.BILI_ROOM_ID || '').trim();
+  if (envRoom) {
+    startLive(envRoom).catch((err) => console.error('[live]', err?.message || err));
+  } else {
+    console.log('  live: danmaku bridge idle (open /live.html?room=<Bilibili room id>)\n');
+  }
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => server.close(() => process.exit(0)));
+  process.on(sig, () => { try { liveBridge?.stop(); } catch {} server.close(() => process.exit(0)); });
 }

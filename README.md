@@ -6,7 +6,7 @@
 
 **GitHub:** [fishender/turnaround-hearing](https://github.com/fishender/turnaround-hearing) · **无 Key 静态试玩：** https://fishender.github.io/turnaround-hearing/
 
-**Version:** v2.5.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
+**Version:** v2.6.0 · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASING.md) · [Hearing timeline](docs/HEARINGS.md)
 
 **License:** code **MIT** · original narrative/prompts/docs **CC BY-NC-SA 4.0** · third-party photos, quotes and likenesses excluded. See [`NOTICE`](NOTICE).
 
@@ -23,7 +23,7 @@
 
 ## 现在怎么玩
 
-需要 Node.js 20+，无第三方依赖。
+需要 Node.js 22+，无第三方依赖（B站弹幕桥使用 Node 内置 WebSocket）。
 
 ```bash
 git clone https://github.com/fishender/turnaround-hearing.git
@@ -68,6 +68,18 @@ npm start
 - 12/10 闭门会即使带 Key 也保持固定重构，因为真实闭门会没有公开 transcript
 
 完整版仍然从 GitHub 运行，见下一节。
+
+## B站弹幕直播
+
+`live.html` 是给 OBS 用的 1920×1080 直播布局：左边 1600×900 游戏，右边指令/最近弹幕栏，底部弹幕指令 ticker。观众发 **`1–3` 律师建议、`4–6` 心里话、`发言` 按记录回答、`N` 下一幕、`R` 重开**，游戏就跟着走。
+
+技术上已经打通：**B站公开弹幕 WebSocket → Node 弹幕桥 → SSE → live.html → 游戏 demo 分支**，带 800ms 全局节流、2.5s 同用户节流、非指令弹幕忽略、结束后 15 秒自动重开。只用无 Key 分支，不会把任意弹幕发给 DeepSeek。
+
+> 直播模式需要本机运行 Node 服务；GitHub Pages 静态演示没有 `/api/live/*`，不能直接读取 B站弹幕。
+
+需要你自己完成：B站账号登录、直播实名/直播认证、在直播中心创建直播间、把推流地址和推流码填进 OBS。**我没有你的账号，不能代替实名认证、创建直播间或点开播；推流码也不要发到聊天或提交到仓库。**
+
+完整步骤、OBS 配置、指令表和风控说明见 **[docs/LIVE.md](docs/LIVE.md)**。
 
 ## 两场听证 / 两个章节
 
@@ -317,6 +329,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 .
 ├── server.mjs                  # 静态服务 + /api/story/turn + DeepSeek 代理 + 日志
 ├── lib/semantic-judge.mjs      # 每轮语义裁判（人设/对话/跨轮矛盾/出格判断）
+├── lib/bili-danmaku.mjs        # B站公开弹幕 WebSocket / WBI / 重连
 ├── lib/counsel-response.mjs    # 出格后的顾问席止损卡与反应条
 ├── public/
 │   ├── index.html              # 叙事模式（默认）
@@ -332,12 +345,15 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 │   │   ├── story.js            # 叙事控制器、顾问席、卷宗、日志、结局
 │   │   ├── demo-branches.js    # 无 Key 演示的预写律师/心里话分支
 │   │   ├── record-ledger.js    # 29 条公开记录锚点、逐幕来源与完整记录链接
+│   │   ├── live-commands.js    # 弹幕指令解析
+│   │   └── live.js             # 直播侧栏 / SSE / 房间控制
 │   │   ├── data.js             # 旧版人物/证物/证词数据
 │   │   ├── portraits.js        # 照片 + SVG 回退立绘
 │   │   ├── portraits-photos.js # 21 位角色照片映射 / 来源 / 授权
 │   │   ├── audio.js            # WebAudio 合成音效
 │   │   ├── ui.js               # 弹窗、toast、FX
 │   │   └── store.js            # localStorage
+│   ├── live.html               # B站弹幕直播场 OBS 布局
 │   ├── version.json            # 静态演示版本号
 │   ├── assets/hearing-room.svg
 │   └── assets/portraits/      # 18 张议员/证人照片 + 5 位律师照片
@@ -346,6 +362,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 ├── scripts/                    # 无头 Chrome 验收脚本
 ├── PERSONAS.md                 # 18 位听证人物 + 5 位真实辩护律师
 ├── docs/PUBLIC-RECORD.md        # 29 条公开记录 / 24 幕覆盖矩阵
+├── docs/LIVE.md                 # B站弹幕直播 / OBS / 风控
 ├── PHOTO_CREDITS.md            # 人物照片来源与授权说明
 └── README.md
 ```
@@ -358,7 +375,7 @@ DISABLE_DSH_CREDENTIALS=1 PORT=4173 npm start
 npm test
 ```
 
-当前 50 项测试全部通过：
+当前 52 项测试全部通过：
 
 - 旧版 6 幕证词、24 份证物、16 人物完整性；
 - 叙事版 6 幕、卷宗分配、5 位辩护律师、提示词契约；
@@ -375,7 +392,8 @@ npm test
 - **16 份卷宗正文/摘要与 18 位人物分析的英文覆盖，测试禁止英文界面回退中文**；
 - 建议缺失/归一化/最终 ending 鲁棒性；
 - 历史偏离一定降低历史线；开场不改变状态；
-- 服务端静态、健康检查、无 Key 401、路径穿越拒绝。
+- 服务端静态、健康检查、无 Key 401、路径穿越拒绝；
+- **B站弹幕直播：指令解析、WBI 签名、danmaku 包解析、节流/重开/直播布局（52 项）**。
 
 浏览器 / 服务端验收（本机已跑）：
 
@@ -441,6 +459,7 @@ npm run chrome:lifecycle  # 自证 launch→close / launch→exit 都不漏
   - [`docs/screens/demo-mode-statement.jpg`](docs/screens/demo-mode-statement.jpg)：12/10 开场书面声明原话，带公开来源标注。
   - [`docs/screens/demo-mode-record.jpg`](docs/screens/demo-mode-record.jpg)：每一幕的“公开记录”台账，区分直接引语、公开事实与会后声明。
   - [`docs/screens/demo-mode-dossier.jpg`](docs/screens/demo-mode-dossier.jpg)：人物档案加入公开记录/公开人物资料锚点。
+  - [`docs/screens/live-mode.jpg`](docs/screens/live-mode.jpg)：B站弹幕直播布局（已连接真实公开房间的本地测试画面）。
   - [`docs/screens/demo-mode-ending.jpg`](docs/screens/demo-mode-ending.jpg)：正式版结局页，带 Key CTA。
 
 ## License / 授权

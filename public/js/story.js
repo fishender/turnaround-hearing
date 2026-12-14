@@ -9,6 +9,7 @@ import { CHARACTER_ANALYSIS_EN } from './cast-en.js';
 import { lawyerOptions, innerOptions, kindLabel, makeLawyerBranch, makeInnerBranch } from './demo-branches.js';
 import { RECORDS, recordsFor, recordKindLabel, HEARING_RECORD_NOTE, FULL_RECORD_LINKS } from './record-ledger.js';
 import { renderPortrait } from './portraits.js';
+import { parseLiveCommand } from './live-commands.js';
 import { audio } from './audio.js';
 import * as ui from './ui.js';
 import { loadSettings, saveSettings } from './store.js';
@@ -25,6 +26,12 @@ const INITIAL_STATE = { momentum: 0, fidelity: 100, turns: 0, outbursts: 0, flag
 // questioning rounds. The game is not real-time, but the clock and phase
 // should communicate that span instead of pretending this is a 20-minute chat.
 const DEMO_MODE = new URLSearchParams(location.search).get('demo') === '1';
+const LIVE_MODE = new URLSearchParams(location.search).get('live') === '1';
+const LIVE_AUTOSTART = new URLSearchParams(location.search).get('autostart');
+const LIVE_HEARING = new URLSearchParams(location.search).get('hearing') === '1204' ? '1204' : '1210';
+const LIVE_LOOP = new URLSearchParams(location.search).get('loop') !== '0';
+
+const liveState = { es: null, last: 0, userLast: new Map(), endTimer: null };
 
 const HEARING_CLOCK = [
   { turn: 0,  time: '10:00 AM', phase: '主席开场 / Opening' },
@@ -421,6 +428,8 @@ function resetStory(role, playerId, hearingId = DEFAULT_HEARING) {
 
 function startDemoHearing(hearingId = DEFAULT_HEARING) {
   if (S.busy) return;
+  clearTimeout(liveState.endTimer);
+  liveState.endTimer = null;
   resetStory('jensen', 'jensen', hearingId);
   S.demoMode = true;
   S.demoWarnings = 0;
@@ -559,6 +568,59 @@ function openDemoKey() {
       modal.querySelector('[data-close-demo-key]')?.addEventListener('click', close);
     }
   });
+}
+
+function liveToast(text, tone = 'info') {
+  try { ui.toast(text, tone, 1800); } catch {}
+}
+
+function liveApplyDanmaku(msg) {
+  if (!LIVE_MODE || !S.demoMode) return false;
+  const cmd = parseLiveCommand(msg?.text || '');
+  if (!cmd) return false;
+  const now = Date.now();
+  const uid = String(msg?.uid || msg?.user || '');
+  if (cmd.type === 'help') {
+    liveToast('弹幕指令：1-3 律师 / 4-6 心里话 / 发言 按记录 / N 下一幕 / R 重开');
+    return true;
+  }
+  // One accepted command at a time; one viewer cannot spam the room.
+  if (now - liveState.last < 800) return false;
+  if (uid && now - (liveState.userLast.get(uid) || 0) < 2500) return false;
+  if (cmd.type === 'restart') {
+    liveState.last = now;
+    if (uid) liveState.userLast.set(uid, now);
+    startStory('jensen', 'jensen', S.hearingId || S.pack.id || '1210');
+    return true;
+  }
+  if (!S.started || S.ending) return false;
+  if (cmd.type === 'next') {
+    if (!S.demoBranch) return false;
+  } else if (S.demoBranch) {
+    return false;
+  }
+  liveState.last = now;
+  if (uid) liveState.userLast.set(uid, now);
+  if (cmd.type === 'next') demoNext();
+  else if (cmd.type === 'lawyer') demoChoose('lawyer', cmd.index);
+  else if (cmd.type === 'inner') demoChoose('inner', cmd.index);
+  else if (cmd.type === 'default') demoChoose('lawyer', 0);
+  return true;
+}
+
+function connectLive() {
+  if (!LIVE_MODE || typeof EventSource === 'undefined') return;
+  try { liveState.es?.close(); } catch {}
+  const q = new URLSearchParams();
+  const token = getAccessToken();
+  if (token) q.set('token', token);
+  const es = new EventSource(`/api/live/events?${q.toString()}`);
+  liveState.es = es;
+  es.onmessage = (ev) => {
+    let d = null;
+    try { d = JSON.parse(ev.data); } catch { return; }
+    if (d.type === 'danmaku') liveApplyDanmaku(d);
+  };
 }
 
 async function startStory(role, playerId, hearingId = DEFAULT_HEARING) {
@@ -2102,6 +2164,12 @@ function showEnding(ending) {
   ui.closeModal();
   ui.setScreen('ending');
   audio.setScene('verdict');
+  if (LIVE_MODE && LIVE_LOOP && S.demoMode) {
+    clearTimeout(liveState.endTimer);
+    liveState.endTimer = setTimeout(() => {
+      if (LIVE_MODE && S.ending) startStory('jensen', 'jensen', S.hearingId || '1210');
+    }, 15000);
+  }
   try { audio.sfx('verdict'); } catch {}
 }
 
@@ -2112,6 +2180,8 @@ function goTitle() {
   S.ending = null;
   S.autoPlay = false;
   clearAutoTimer();
+  clearTimeout(liveState.endTimer);
+  liveState.endTimer = null;
   hideLoading();
   ui.closeModal();
   ui.setScreen('title');
@@ -2366,3 +2436,11 @@ if (S.demoMode) {
   refreshHealth(true);
 }
 audio.setScene('title');
+if (LIVE_MODE) {
+  connectLive();
+  if (LIVE_AUTOSTART && LIVE_AUTOSTART !== '0') {
+    setTimeout(() => {
+      if (!S.started && !S.ending) startStory('jensen', 'jensen', LIVE_HEARING);
+    }, 600);
+  }
+}

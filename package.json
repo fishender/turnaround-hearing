@@ -1,6 +1,6 @@
 {
   "name": "turnaround-hearing",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "type": "module",
   "description": "逆转听证会 / TURNAROUND HEARING — an Ace Attorney-style satirical congressional hearing game powered by DeepSeek.",
@@ -20,6 +20,6 @@
     "chrome:lifecycle": "node scripts/chrome-lifecycle-test.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

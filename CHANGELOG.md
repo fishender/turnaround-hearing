@@ -12,6 +12,29 @@ The project follows [Semantic Versioning](https://semver.org/):
 Every push to `main` must bump the version and add an entry below. See
 [`docs/RELEASING.md`](docs/RELEASING.md) for the exact release checklist.
 
+## [2.6.0] - 2026-12-14
+
+### Added
+
+- Bilibili live danmaku mode: `lib/bili-danmaku.mjs` reads public room
+  danmaku over the WebSocket protocol with WBI signing and reconnect;
+  `server.mjs` exposes SSE plus start/stop/status/simulate endpoints.
+- `live.html` OBS layout (game iframe + command sidebar + ticker) and
+  `live-commands.js` strict command parser: `1–3` counsel, `4–6` inner voices,
+  `发言/0` default record, `N` next scene, `R` restart, `?` help.
+- Live mode applies demo branches only, with 800ms global and 2.5s per-viewer
+  throttles, ignores non-command chat, auto-restarts after the ending, and
+  supports `loop=0`.
+- `docs/LIVE.md` with Bilibili account/real-name requirements, OBS setup,
+  command table, moderation notes and local simulation instructions.
+- Live tests cover command parsing, WBI signing and packet parsing.
+
+### Changed
+
+- Node engine requirement is now **>=22** (the live bridge uses the global
+  WebSocket and modern fetch).
+- Test count is 52.
+
 ## [2.5.0] - 2026-12-13
 
 ### Added
